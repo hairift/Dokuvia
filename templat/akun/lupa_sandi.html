@@ -1,0 +1,76 @@
+{% extends "akun/_kerangka.html" %}
+{% load i18n static %}
+
+{% block isi_akun %}
+
+<div class="lg:hidden">
+  <a href="{% url 'inti:beranda' %}" class="inline-flex items-center gap-2" aria-label="{{ NAMA_APLIKASI }}">
+    <img src="{% static 'gambar/logo-dokuvia.svg' %}" alt="" width="30" height="30" class="h-[30px] w-[30px]">
+    <span class="text-[0.9375rem] font-bold tracking-[-0.02em] text-teks">{{ NAMA_APLIKASI }}</span>
+  </a>
+</div>
+
+<h1 class="mt-8 text-[1.75rem] font-bold tracking-[-0.025em] text-teks lg:mt-0">{% translate "Lupa sandi" %}</h1>
+<p class="mt-2 text-[0.875rem] leading-relaxed text-teks-redup">
+  {% translate "Masukkan alamat surel akun Anda. Kami akan mengirim tautan untuk menetapkan sandi baru." %}
+</p>
+
+{% if hasil %}
+  {% if hasil.terkirim %}
+    <div class="mt-5 rounded-xl border px-4 py-3.5 pesan-sukses" role="status">
+      <div class="flex items-start gap-2.5">
+        <i data-lucide="mail-check" class="mt-0.5 h-4 w-4 shrink-0"></i>
+        <p class="text-[0.8125rem] font-normal leading-relaxed">{{ hasil.pesan }}</p>
+      </div>
+    </div>
+  {% else %}
+    <div class="mt-5 rounded-xl border px-4 py-3.5 pesan-peringatan" role="alert">
+      <div class="flex items-start gap-2.5">
+        <i data-lucide="triangle-alert" class="mt-0.5 h-4 w-4 shrink-0"></i>
+        <p class="text-[0.8125rem] font-normal leading-relaxed">{{ hasil.pesan }}</p>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if hasil.tautan %}
+    <div class="mt-3 rounded-xl border border-garis bg-permukaan-redup p-4">
+      <p class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-teks-lemah">
+        <i data-lucide="terminal" class="h-3 w-3"></i>
+        {% translate "Tautan mode pengembangan" %}
+      </p>
+      <p class="mt-2 break-all font-mono text-[0.6875rem] leading-relaxed text-teks-redup">{{ hasil.tautan }}</p>
+      <a href="{{ hasil.tautan }}" class="tombol tombol-utama tombol-kecil mt-3 w-full">
+        <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>{% translate "Buka tautan atur ulang" %}
+      </a>
+    </div>
+  {% endif %}
+{% endif %}
+
+<form method="post" action="{% url 'akun:lupa_sandi' %}" class="mt-6 space-y-4" novalidate>
+  {% csrf_token %}
+  <div>
+    <label for="id_surel" class="label-isian">{{ formulir.surel.label }}</label>
+    {{ formulir.surel }}
+    {% if formulir.surel.errors %}<p class="galat-isian">{{ formulir.surel.errors.0 }}</p>{% endif %}
+  </div>
+
+  <button type="submit" class="tombol tombol-utama w-full !py-2.5">
+    <i data-lucide="send" class="h-4 w-4"></i>
+    {% translate "Kirim tautan atur ulang" %}
+  </button>
+</form>
+
+<div class="mt-6 flex flex-col gap-2 text-center text-[0.8125rem]">
+  <a href="{% url 'akun:masuk' %}" class="tautan-tenang inline-flex items-center justify-center gap-1.5">
+    <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>{% translate "Kembali ke halaman masuk" %}
+  </a>
+</div>
+
+<div class="mt-8 border-t border-garis pt-5">
+  <p class="flex items-start gap-2 text-[0.6875rem] leading-relaxed text-teks-lemah">
+    <i data-lucide="info" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+    {% translate "Demi keamanan, kami menampilkan pesan yang sama baik alamat surel terdaftar maupun tidak. Ini mencegah orang lain menebak daftar pengguna." %}
+  </p>
+</div>
+
+{% endblock %}

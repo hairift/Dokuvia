@@ -1,0 +1,130 @@
+{% extends "asas.html" %}
+{% load i18n %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.1em] text-aksen-kuat">{% translate "Ruang kerja" %}</p>
+      <h1 class="mt-2 text-[1.625rem] font-bold tracking-[-0.025em] text-teks sm:text-[1.875rem]">
+        {% translate "Dokumen tersimpan" %}
+      </h1>
+      <p class="mt-1.5 text-[0.875rem] text-teks-redup">
+        {% blocktranslate count jumlah=jumlah %}{{ jumlah }} dokumen di ruang kerja Anda{% plural %}{{ jumlah }} dokumen di ruang kerja Anda{% endblocktranslate %}
+      </p>
+    </div>
+    <a href="{% url 'alat_pdf:katalog' %}" class="tombol tombol-utama">
+      <i data-lucide="plus" class="h-4 w-4"></i>{% translate "Proses dokumen baru" %}
+    </a>
+  </div>
+
+  <form method="get" class="mt-6 flex flex-wrap items-end gap-3">
+    <div class="min-w-[14rem] flex-1">
+      <label for="id_cari" class="label-isian">{% translate "Cari dokumen" %}</label>
+      <div class="relative">
+        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teks-lemah"></i>
+        <input type="search" id="id_cari" name="cari" value="{{ filter.cari }}"
+               placeholder="{% translate 'Nama dokumen atau catatan' %}" class="isian !pl-9">
+      </div>
+    </div>
+
+    {% if daftar_label %}
+      <div class="min-w-[10rem]">
+        <label for="id_label" class="label-isian">{% translate "Label" %}</label>
+        <div class="relative">
+          <select id="id_label" name="label" class="isian cursor-pointer appearance-none pr-9">
+            <option value="">{% translate "Semua label" %}</option>
+            {% for label in daftar_label %}
+              <option value="{{ label }}" {% if filter.label == label %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teks-lemah"></i>
+        </div>
+      </div>
+    {% endif %}
+
+    <label class="flex h-[2.625rem] cursor-pointer items-center gap-2 rounded-lg border border-garis-kuat bg-permukaan px-3">
+      <input type="checkbox" name="favorit" value="1" {% if filter.favorit == '1' %}checked{% endif %}
+             class="h-4 w-4 rounded border-[var(--garis-kuat)] text-[var(--aksen)] focus:ring-2 focus:ring-[var(--aksen-cincir)]">
+      <span class="flex items-center gap-1.5 text-[0.8125rem] font-medium text-teks">
+        <i data-lucide="star" class="h-3.5 w-3.5 text-[var(--peringatan)]"></i>{% translate "Favorit" %}
+      </span>
+    </label>
+
+    <button type="submit" class="tombol tombol-utama">{% translate "Terapkan" %}</button>
+  </form>
+
+  {% if dokumen %}
+    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {% for butir in dokumen %}
+        <article class="kartu kartu-interaktif group flex flex-col overflow-hidden">
+          <a href="{% url 'ruang_kerja:buka' butir.id %}" class="flex flex-1 flex-col p-4">
+            <div class="flex items-start justify-between gap-2">
+              <span class="grid h-9 w-9 place-items-center rounded-lg bg-[var(--bahaya-lembut)] text-[var(--bahaya)]">
+                <i data-lucide="file-text" class="h-[18px] w-[18px]"></i>
+              </span>
+              <form method="post" action="{% url 'ruang_kerja:favorit' butir.id %}">
+                {% csrf_token %}
+                <button type="submit" class="rounded-md p-1.5 transition-colors hover:bg-permukaan-redup"
+                        aria-label="{% if butir.favorit %}{% translate 'Hapus dari favorit' %}{% else %}{% translate 'Tandai favorit' %}{% endif %}">
+                  <i data-lucide="star" class="h-4 w-4 {% if butir.favorit %}fill-[var(--peringatan)] text-[var(--peringatan)]{% else %}text-teks-lemah{% endif %}"></i>
+                </button>
+              </form>
+            </div>
+
+            <h2 class="mt-3 line-clamp-2 text-[0.8125rem] font-semibold leading-snug text-teks group-hover:text-aksen-kuat">
+              {{ butir.nama_tampilan }}
+            </h2>
+            <p class="mt-1 text-[0.6875rem] text-teks-redup">
+              {{ butir.ukuran_byte|ukuran_berkas }}
+              {% if butir.berkas.jumlah_halaman %}&middot; {{ butir.berkas.jumlah_halaman }} {% translate "halaman" %}{% endif %}
+            </p>
+            {% if butir.label %}
+              <span class="lencana status-menunggu mt-2.5 self-start">{{ butir.label }}</span>
+            {% endif %}
+          </a>
+
+          <div class="flex items-center justify-between gap-2 border-t border-garis px-3 py-2">
+            <span class="truncate text-[0.625rem] text-teks-lemah">
+              {{ butir.diperbarui_pada|waktu_relatif }}
+            </span>
+            <form method="post" action="{% url 'ruang_kerja:hapus' butir.id %}">
+              {% csrf_token %}
+              <button type="submit" class="rounded-md p-1.5 text-teks-lemah transition-colors hover:bg-[var(--bahaya-lembut)] hover:text-[var(--bahaya)]"
+                      aria-label="{% translate 'Keluarkan dari ruang kerja' %}">
+                <i data-lucide="x" class="h-3.5 w-3.5"></i>
+              </button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if halaman_obj.paginator.num_pages > 1 %}
+      <nav class="mt-6 flex items-center justify-center gap-1.5" aria-label="{% translate 'Navigasi halaman' %}">
+        {% if halaman_obj.has_previous %}
+          <a href="?halaman={{ halaman_obj.previous_page_number }}{% if filter.cari %}&amp;cari={{ filter.cari|urlencode }}{% endif %}{% if filter.label %}&amp;label={{ filter.label|urlencode }}{% endif %}{% if filter.favorit %}&amp;favorit={{ filter.favorit }}{% endif %}"
+             class="tombol tombol-kedua tombol-kecil">{% translate "Sebelumnya" %}</a>
+        {% endif %}
+        <span class="px-3 text-xs font-semibold tabular-nums text-teks">{{ halaman_obj.number }} / {{ halaman_obj.paginator.num_pages }}</span>
+        {% if halaman_obj.has_next %}
+          <a href="?halaman={{ halaman_obj.next_page_number }}{% if filter.cari %}&amp;cari={{ filter.cari|urlencode }}{% endif %}{% if filter.label %}&amp;label={{ filter.label|urlencode }}{% endif %}{% if filter.favorit %}&amp;favorit={{ filter.favorit }}{% endif %}"
+             class="tombol tombol-kedua tombol-kecil">{% translate "Berikutnya" %}</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="kartu mt-6 px-6 py-16 text-center">
+      <span class="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-permukaan-redup text-teks-lemah">
+        <i data-lucide="folder-open" class="h-6 w-6"></i>
+      </span>
+      <h2 class="mt-4 text-[0.9375rem] font-semibold text-teks">{% translate "Ruang kerja masih kosong" %}</h2>
+      <p class="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-teks-redup">
+        {% translate "Simpan berkas hasil pemrosesan ke ruang kerja agar mudah ditemukan kembali dan dapat dipakai pada alat lain." %}
+      </p>
+      <a href="{% url 'alat_pdf:katalog' %}" class="tombol tombol-utama tombol-kecil mt-4">{% translate "Mulai proses dokumen" %}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

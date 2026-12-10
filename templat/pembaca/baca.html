@@ -1,0 +1,133 @@
+{% extends "asas.html" %}
+{% load i18n static %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-6 sm:px-6 lg:px-8"
+     id="pembaca"
+     data-id-berkas="{{ berkas.id }}"
+     data-dasar="{% url 'pembaca:baca' berkas.id %}">
+
+  <nav class="flex flex-wrap items-center gap-1.5 text-xs text-teks-redup" aria-label="{% translate 'Remah roti' %}">
+    <a href="{% url 'dasbor:beranda' %}" class="tautan-tenang">{% translate "Dasbor" %}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <a href="{% url 'pemrosesan:status' pekerjaan.id %}" class="tautan-tenang">{{ pekerjaan.nama_alat }}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <span class="max-w-[16rem] truncate font-medium text-teks">{{ berkas.nama_asli }}</span>
+  </nav>
+
+  <div class="mt-4 flex flex-wrap items-start justify-between gap-4">
+    <div class="flex min-w-0 items-start gap-3">
+      <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--bahaya-lembut)] text-[var(--bahaya)]">
+        <i data-lucide="file-text" class="h-5 w-5"></i>
+      </span>
+      <div class="min-w-0">
+        <h1 class="truncate text-[1.25rem] font-bold tracking-[-0.02em] text-teks">{{ berkas.nama_asli }}</h1>
+        <p class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-teks-redup">
+          <span>{{ jumlah_halaman }} {% translate "halaman" %}</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>{{ berkas.ukuran_byte|ukuran_berkas }}</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>{{ berkas.dibuat_pada|tanggal_indonesia }}</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'penyunting:sunting' berkas.id %}" class="tombol tombol-kedua tombol-kecil">
+        <i data-lucide="pen-tool" class="h-3.5 w-3.5"></i>{% translate "Sunting" %}
+      </a>
+      <a href="{% url 'pemrosesan:unduh' pekerjaan.id berkas.id %}?token={{ pekerjaan.token_unduh }}"
+         class="tombol tombol-utama tombol-kecil">
+        <i data-lucide="download" class="h-3.5 w-3.5"></i>{% translate "Unduh" %}
+      </a>
+    </div>
+  </div>
+
+  <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+
+    <div>
+      <div class="kepala-lengket sticky top-16 z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-xl border border-garis bg-permukaan px-3 py-2 shadow-halus">
+        <div class="flex items-center gap-0.5">
+          <button type="button" id="perkecil" class="tombol tombol-halus !h-8 !w-8 !p-0" aria-label="{% translate 'Perkecil' %}">
+            <i data-lucide="zoom-out" class="h-4 w-4"></i>
+          </button>
+          <span id="label-zoom" class="min-w-[3rem] text-center text-xs font-semibold tabular-nums text-teks-redup">100%</span>
+          <button type="button" id="perbesar" class="tombol tombol-halus !h-8 !w-8 !p-0" aria-label="{% translate 'Perbesar' %}">
+            <i data-lucide="zoom-in" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <div class="mx-1 hidden h-5 w-px bg-[var(--garis)] sm:block"></div>
+
+        <div class="relative min-w-[10rem] flex-1">
+          <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-teks-lemah"></i>
+          <input type="search" id="cari-teks" placeholder="{% translate 'Cari teks dalam dokumen' %}"
+                 class="h-8 w-full rounded-lg border border-garis bg-permukaan-redup pl-8 pr-3 text-xs text-teks placeholder:text-teks-lemah focus:border-aksen focus:outline-none focus:ring-2 focus:ring-[var(--aksen-cincir)]">
+        </div>
+
+        <span id="hasil-cari" class="text-[0.6875rem] text-teks-redup"></span>
+      </div>
+
+      <div id="wadah-halaman" class="mt-4 space-y-4">
+        {% for nomor in jumlah_halaman|rentang %}
+          <figure class="group relative overflow-hidden rounded-xl border border-garis bg-permukaan shadow-halus"
+                  id="halaman-{{ nomor }}" data-nomor="{{ nomor }}">
+            <img src="{% url 'pembaca:gambar_halaman' berkas.id nomor %}"
+                 alt="{% blocktranslate with nomor=nomor %}Halaman {{ nomor }}{% endblocktranslate %}"
+                 loading="{% if nomor <= 2 %}eager{% else %}lazy{% endif %}"
+                 class="halaman-gambar mx-auto block h-auto w-full"
+                 width="1200">
+            <figcaption class="pointer-events-none absolute bottom-2 right-2 rounded-md bg-[rgb(15_23_42/0.72)] px-2 py-1 text-[0.625rem] font-semibold text-white backdrop-blur">
+              {{ nomor }} / {{ jumlah_halaman }}
+            </figcaption>
+          </figure>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+      <div class="kartu p-4">
+        <h2 class="flex items-center gap-2 text-[0.8125rem] font-semibold text-teks">
+          <i data-lucide="info" class="h-3.5 w-3.5 text-aksen-kuat"></i>{% translate "Informasi dokumen" %}
+        </h2>
+        <dl id="info-dokumen" class="mt-3 space-y-2 text-[0.75rem]">
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Halaman" %}</dt>
+            <dd class="font-medium tabular-nums text-teks">{{ jumlah_halaman }}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Ukuran" %}</dt>
+            <dd class="font-medium tabular-nums text-teks">{{ berkas.ukuran_byte|ukuran_berkas }}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Memuat detail" %}</dt>
+            <dd class="text-teks-lemah">...</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="kartu p-4">
+        <h2 class="flex items-center gap-2 text-[0.8125rem] font-semibold text-teks">
+          <i data-lucide="list" class="h-3.5 w-3.5 text-aksen-kuat"></i>{% translate "Hasil pencarian" %}
+        </h2>
+        <div id="daftar-hasil" class="mt-2.5 max-h-72 space-y-1 overflow-y-auto gulir-halus">
+          <p class="text-[0.6875rem] leading-relaxed text-teks-lemah">
+            {% translate "Ketik kata kunci pada kotak pencarian untuk menemukan halaman yang memuatnya." %}
+          </p>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-garis bg-permukaan-redup p-3.5">
+        <p class="flex items-start gap-2 text-[0.6875rem] leading-relaxed text-teks-redup">
+          <i data-lucide="eye" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+          {% translate "Pembaca ini menampilkan hasil render halaman. Untuk menyalin teks asli, gunakan alat ekstraksi teks." %}
+        </p>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block skrip_tambahan %}
+<script src="{% static 'js/pembaca.js' %}" defer></script>
+{% endblock %}

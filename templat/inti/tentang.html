@@ -1,0 +1,209 @@
+{% extends "asas.html" %}
+{% load i18n static %}
+
+{% block isi %}
+
+<section class="relative overflow-hidden border-b border-garis">
+  <div class="pola-kisi pointer-events-none absolute inset-x-0 top-0 h-72 opacity-40" aria-hidden="true"></div>
+  <div class="relative mx-auto max-w-layar px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+    <p class="text-xs font-semibold uppercase tracking-[0.1em] text-aksen-kuat">{% translate "Tentang" %}</p>
+    <h1 class="mt-3 max-w-3xl text-balance text-[2rem] font-bold leading-[1.12] tracking-[-0.03em] text-teks sm:text-[2.75rem]">
+      {% translate "Ruang kerja dokumen yang terbuka, jujur, dan dapat Anda periksa sendiri." %}
+    </h1>
+    <p class="mt-5 max-w-2xl text-pretty text-[1.0625rem] leading-relaxed text-teks-redup">
+      {% translate "Dokuvia dibangun untuk satu alasan sederhana: pekerjaan dokumen seharusnya tidak memaksa Anda berpindah antara banyak situs, berlangganan bertingkat, atau menyerahkan berkas pribadi ke layanan yang tidak transparan." %}
+    </p>
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a href="{% url 'alat_pdf:katalog' %}" class="tombol tombol-utama tombol-besar">
+        <i data-lucide="layout-grid" class="h-[18px] w-[18px]"></i>{% translate "Jelajahi katalog alat" %}
+      </a>
+      <a href="{{ ALAMAT_REPOSITORI }}" rel="noopener" target="_blank" class="tombol tombol-kedua tombol-besar">
+        <i data-lucide="github" class="h-[18px] w-[18px]"></i>{% translate "Lihat kode sumber" %}
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-layar px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="kartu p-5">
+      <p class="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-teks-lemah">{% translate "Alat tersedia" %}</p>
+      <p class="mt-1.5 text-3xl font-bold tabular-nums tracking-tight text-teks">{{ jumlah_alat }}</p>
+    </div>
+    <div class="kartu p-5">
+      <p class="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-teks-lemah">{% translate "Dokumen selesai" %}</p>
+      <p class="mt-1.5 text-3xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.dokumen_selesai|angka_indonesia }}</p>
+    </div>
+    <div class="kartu p-5">
+      <p class="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-teks-lemah">{% translate "Halaman diproses" %}</p>
+      <p class="mt-1.5 text-3xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.halaman_diproses|angka_indonesia }}</p>
+    </div>
+    <div class="kartu p-5">
+      <p class="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-teks-lemah">{% translate "Pengguna terdaftar" %}</p>
+      <p class="mt-1.5 text-3xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.pengguna_terdaftar|angka_indonesia }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="border-y border-garis bg-permukaan py-14 sm:py-20">
+  <div class="mx-auto max-w-layar px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-12 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <h2 class="text-[1.75rem] font-bold tracking-[-0.025em] text-teks">{% translate "Prinsip yang kami pegang" %}</h2>
+        <p class="mt-3 text-pretty text-[0.9375rem] leading-relaxed text-teks-redup">
+          {% translate "Setiap keputusan teknis di Dokuvia berangkat dari tiga pertanyaan: apakah ini aman bagi berkas pengguna, apakah hasilnya dapat diperiksa, dan apakah pengguna tetap memegang kendali." %}
+        </p>
+      </div>
+
+      <div class="space-y-5">
+        <div class="flex gap-4">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-aksen-lembut text-aksen-kuat">
+            <i data-lucide="lock" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h3 class="text-[0.9375rem] font-semibold text-teks">{% translate "Privasi sebagai bawaan" %}</h3>
+            <p class="mt-1 text-[0.8125rem] leading-relaxed text-teks-redup">
+              {% translate "Isi dokumen tidak dibaca untuk keperluan lain, tidak dijual, dan tidak dipakai melatih model. Hasil pemrosesan dihapus otomatis sesuai masa simpan." %}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex gap-4">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--ungu-lembut)] text-[var(--ungu)]">
+            <i data-lucide="scan-eye" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h3 class="text-[0.9375rem] font-semibold text-teks">{% translate "Status fitur yang jujur" %}</h3>
+            <p class="mt-1 text-[0.8125rem] leading-relaxed text-teks-redup">
+              {% translate "Fitur yang belum selesai ditandai apa adanya. Bila mesin pendukung belum terpasang, alat menampilkan pesan yang jelas alih-alih berpura-pura berhasil." %}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex gap-4">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-aksen-lembut text-aksen-kuat">
+            <i data-lucide="git-branch" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h3 class="text-[0.9375rem] font-semibold text-teks">{% translate "Terbuka untuk diperiksa" %}</h3>
+            <p class="mt-1 text-[0.8125rem] leading-relaxed text-teks-redup">
+              {% translate "Seluruh kode tersedia di bawah lisensi AGPL versi 3.0. Anda dapat menjalankan Dokuvia sendiri, meninjau setiap baris, dan mengubahnya sesuai kebutuhan." %}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex gap-4">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--ungu-lembut)] text-[var(--ungu)]">
+            <i data-lucide="wrench" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h3 class="text-[0.9375rem] font-semibold text-teks">{% translate "Satu tempat untuk semua" %}</h3>
+            <p class="mt-1 text-[0.8125rem] leading-relaxed text-teks-redup">
+              {% translate "Menggabung, memisah, mengonversi, menyunting, mengompres, dan mengamankan dokumen tanpa berpindah aplikasi atau kehilangan konteks." %}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-layar px-4 py-14 sm:px-6 lg:px-8">
+  <h2 class="text-[1.75rem] font-bold tracking-[-0.025em] text-teks">{% translate "Cakupan alat" %}</h2>
+  <p class="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-teks-redup">
+    {% translate "Alat dikelompokkan menjadi tujuh kategori agar mudah ditemukan sesuai pekerjaan yang sedang Anda hadapi." %}
+  </p>
+
+  <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {% for kode, info in kategori.items %}
+      <div class="kartu p-4">
+        <div class="flex items-center gap-2.5">
+          <span class="grid h-8 w-8 place-items-center rounded-lg bg-aksen-lembut text-aksen-kuat">
+            <i data-lucide="{{ info.ikon }}" class="h-4 w-4"></i>
+          </span>
+          <h3 class="text-[0.875rem] font-semibold text-teks">{{ info.nama }}</h3>
+        </div>
+        <p class="mt-2.5 text-xs leading-relaxed text-teks-redup">{{ info.ringkasan }}</p>
+        <a href="{% url 'alat_pdf:katalog' %}?kategori={{ kode }}" class="mt-3 inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-aksen-kuat">
+          {% translate "Lihat alat" %}<i data-lucide="arrow-right" class="h-3 w-3"></i>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="border-y border-garis bg-permukaan py-14 sm:py-20">
+  <div class="mx-auto max-w-layar px-4 sm:px-6 lg:px-8">
+    <h2 class="text-[1.75rem] font-bold tracking-[-0.025em] text-teks">{% translate "Dibangun dengan perangkat lunak terbuka" %}</h2>
+    <p class="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-teks-redup">
+      {% translate "Dokuvia berdiri di atas pustaka yang sudah teruji dan dipakai luas, sehingga setiap bagian dapat diaudit secara independen." %}
+    </p>
+
+    <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-xl border border-garis px-4 py-3.5">
+        <p class="font-mono text-[0.75rem] font-semibold text-teks">Django</p>
+        <p class="mt-1 text-[0.6875rem] leading-relaxed text-teks-redup">{% translate "Kerangka kerja web Python untuk lapisan aplikasi dan basis data." %}</p>
+      </div>
+      <div class="rounded-xl border border-garis px-4 py-3.5">
+        <p class="font-mono text-[0.75rem] font-semibold text-teks">pypdf dan pypdfium2</p>
+        <p class="mt-1 text-[0.6875rem] leading-relaxed text-teks-redup">{% translate "Manipulasi halaman, enkripsi, formulir, dan render pratinjau." %}</p>
+      </div>
+      <div class="rounded-xl border border-garis px-4 py-3.5">
+        <p class="font-mono text-[0.75rem] font-semibold text-teks">ReportLab</p>
+        <p class="mt-1 text-[0.6875rem] leading-relaxed text-teks-redup">{% translate "Penggambaran lapisan vektor untuk anotasi dan tanda tangan visual." %}</p>
+      </div>
+      <div class="rounded-xl border border-garis px-4 py-3.5">
+        <p class="font-mono text-[0.75rem] font-semibold text-teks">Tesseract dan LibreOffice</p>
+        <p class="mt-1 text-[0.6875rem] leading-relaxed text-teks-redup">{% translate "Pengenalan teks pada dokumen pindaian dan konversi dokumen kantor." %}</p>
+      </div>
+      <div class="rounded-xl border border-garis px-4 py-3.5">
+        <p class="font-mono text-[0.75rem] font-semibold text-teks">Tailwind CSS</p>
+        <p class="mt-1 text-[0.6875rem] leading-relaxed text-teks-redup">{% translate "Sistem desain dengan token warna untuk tema terang dan gelap." %}</p>
+      </div>
+      <div class="rounded-xl border border-garis px-4 py-3.5">
+        <p class="font-mono text-[0.75rem] font-semibold text-teks">HTMX dan Alpine.js</p>
+        <p class="mt-1 text-[0.6875rem] leading-relaxed text-teks-redup">{% translate "Interaksi dinamis tanpa membangun aplikasi satu halaman yang berat." %}</p>
+      </div>
+      <div class="rounded-xl border border-garis px-4 py-3.5">
+        <p class="font-mono text-[0.75rem] font-semibold text-teks">Celery dan Redis</p>
+        <p class="mt-1 text-[0.6875rem] leading-relaxed text-teks-redup">{% translate "Antrean pekerjaan latar belakang untuk pemrosesan berukuran besar." %}</p>
+      </div>
+      <div class="rounded-xl border border-garis px-4 py-3.5">
+        <p class="font-mono text-[0.75rem] font-semibold text-teks">PostgreSQL</p>
+        <p class="mt-1 text-[0.6875rem] leading-relaxed text-teks-redup">{% translate "Penyimpanan metadata pekerjaan, berkas, dan riwayat aktivitas." %}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-layar px-4 py-14 sm:px-6 lg:px-8">
+  <div class="grid gap-6 lg:grid-cols-3">
+    <div class="kartu p-5">
+      <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Lisensi" %}</h2>
+      <p class="mt-2 text-[0.8125rem] leading-relaxed text-teks-redup">
+        {% translate "Dokuvia dirilis di bawah GNU Affero General Public License versi 3.0. Siapa pun yang menjalankan versi modifikasi sebagai layanan jaringan wajib menyediakan kode sumbernya." %}
+      </p>
+      <a href="{% url 'lisensi' %}" class="tombol tombol-kedua tombol-kecil mt-3">{% translate "Baca lisensi lengkap" %}</a>
+    </div>
+
+    <div class="kartu p-5">
+      <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Hak cipta" %}</h2>
+      <p class="mt-2 text-[0.8125rem] leading-relaxed text-teks-redup">
+        {% blocktranslate %}&copy; {{ PEMILIK_HAK_CIPTA }}. Nama, logo, dan identitas merek Dokuvia merupakan bagian dari proyek ini.{% endblocktranslate %}
+      </p>
+      <p class="mt-2 text-[0.6875rem] leading-relaxed text-teks-lemah">
+        {% translate "Kontribusi dari komunitas tetap menghormati hak cipta masing-masing penyumbang." %}
+      </p>
+    </div>
+
+    <div class="kartu p-5">
+      <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Berkontribusi" %}</h2>
+      <p class="mt-2 text-[0.8125rem] leading-relaxed text-teks-redup">
+        {% translate "Laporan bug, perbaikan dokumentasi, dan alat baru sangat diterima. Panduan kontribusi menjelaskan alur kerja dan gaya kode yang dipakai." %}
+      </p>
+      <a href="{% url 'dokumentasi_detail' 'panduan-kontribusi' %}" class="tombol tombol-kedua tombol-kecil mt-3">{% translate "Panduan kontribusi" %}</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

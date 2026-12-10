@@ -1,0 +1,76 @@
+{% extends "akun/_pengaturan.html" %}
+{% load i18n %}
+
+{% block isi_pengaturan %}
+
+<form method="post" class="space-y-6" novalidate>
+  {% csrf_token %}
+
+  <section class="kartu p-5">
+    <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Tema antarmuka" %}</h2>
+    <p class="mt-1 text-xs text-teks-redup">{% translate "Pilih tampilan yang paling nyaman untuk mata Anda." %}</p>
+
+    <div class="mt-4 grid gap-2.5 sm:grid-cols-3">
+      <label class="kartu-interaktif relative cursor-pointer rounded-xl border border-garis p-3.5 transition-colors hover:border-garis-kuat has-[:checked]:border-aksen has-[:checked]:bg-aksen-lembut">
+        <input type="radio" name="tema" value="terang" class="sr-only" {% if user.tema == 'terang' %}checked{% endif %}>
+        <span class="flex items-center gap-2">
+          <i data-lucide="sun" class="h-4 w-4 text-teks-redup"></i>
+          <span class="text-[0.8125rem] font-medium text-teks">{% translate "Terang" %}</span>
+        </span>
+        <span class="mt-2 block h-8 rounded-md border border-garis bg-white"></span>
+      </label>
+
+      <label class="kartu-interaktif relative cursor-pointer rounded-xl border border-garis p-3.5 transition-colors hover:border-garis-kuat has-[:checked]:border-aksen has-[:checked]:bg-aksen-lembut">
+        <input type="radio" name="tema" value="gelap" class="sr-only" {% if user.tema == 'gelap' %}checked{% endif %}>
+        <span class="flex items-center gap-2">
+          <i data-lucide="moon" class="h-4 w-4 text-teks-redup"></i>
+          <span class="text-[0.8125rem] font-medium text-teks">{% translate "Gelap" %}</span>
+        </span>
+        <span class="mt-2 block h-8 rounded-md border border-[#1e293b] bg-[#0f172a]"></span>
+      </label>
+
+      <label class="kartu-interaktif relative cursor-pointer rounded-xl border border-garis p-3.5 transition-colors hover:border-garis-kuat has-[:checked]:border-aksen has-[:checked]:bg-aksen-lembut">
+        <input type="radio" name="tema" value="sistem" class="sr-only" {% if user.tema == 'sistem' %}checked{% endif %}>
+        <span class="flex items-center gap-2">
+          <i data-lucide="monitor" class="h-4 w-4 text-teks-redup"></i>
+          <span class="text-[0.8125rem] font-medium text-teks">{% translate "Ikuti sistem" %}</span>
+        </span>
+        <span class="mt-2 flex h-8 overflow-hidden rounded-md border border-garis">
+          <span class="h-full w-1/2 bg-white"></span>
+          <span class="h-full w-1/2 bg-[#0f172a]"></span>
+        </span>
+      </label>
+    </div>
+  </section>
+
+  <section class="kartu p-5">
+    <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Bahasa antarmuka" %}</h2>
+    <p class="mt-1 text-xs text-teks-redup">{% translate "Bahasa yang dipakai untuk menu, label, dan pesan sistem." %}</p>
+
+    <div class="mt-4 grid max-w-md gap-2.5">
+      <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-garis px-3.5 py-3 transition-colors hover:border-garis-kuat has-[:checked]:border-aksen has-[:checked]:bg-aksen-lembut">
+        <span class="flex items-center gap-2.5">
+          <span class="grid h-7 w-9 place-items-center rounded border border-garis bg-permukaan text-[0.625rem] font-bold text-teks-redup">ID</span>
+          <span class="text-[0.8125rem] font-medium text-teks">Bahasa Indonesia</span>
+        </span>
+        <input type="radio" name="bahasa" value="id" class="h-4 w-4 text-[var(--aksen)]" {% if user.bahasa == 'id' %}checked{% endif %}>
+      </label>
+
+      <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-garis px-3.5 py-3 transition-colors hover:border-garis-kuat has-[:checked]:border-aksen has-[:checked]:bg-aksen-lembut">
+        <span class="flex items-center gap-2.5">
+          <span class="grid h-7 w-9 place-items-center rounded border border-garis bg-permukaan text-[0.625rem] font-bold text-teks-redup">EN</span>
+          <span class="text-[0.8125rem] font-medium text-teks">English</span>
+        </span>
+        <input type="radio" name="bahasa" value="en" class="h-4 w-4 text-[var(--aksen)]" {% if user.bahasa == 'en' %}checked{% endif %}>
+      </label>
+    </div>
+  </section>
+
+  <div class="flex justify-end">
+    <button type="submit" class="tombol tombol-utama">
+      <i data-lucide="check" class="h-4 w-4"></i>{% translate "Simpan preferensi" %}
+    </button>
+  </div>
+</form>
+
+{% endblock %}

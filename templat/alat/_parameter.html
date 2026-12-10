@@ -1,0 +1,100 @@
+{% load i18n %}
+{% comment %}
+Kendali formulir untuk satu parameter alat.
+Konteks yang dibutuhkan: parameter (objek Parameter).
+{% endcomment %}
+<div class="{% if parameter.jenis == 'boolean' %}flex items-start gap-3{% endif %}"
+     {% if parameter.bergantung_pada %}data-bergantung="{{ parameter.bergantung_pada }}"{% endif %}>
+
+  {% if parameter.jenis == 'boolean' %}
+    <input type="checkbox" name="{{ parameter.nama }}" id="id_{{ parameter.nama }}"
+           {% if parameter.bawaan %}checked{% endif %}
+           class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[var(--garis-kuat)] text-[var(--aksen)] focus:ring-2 focus:ring-[var(--aksen-cincir)]">
+    <div class="min-w-0">
+      <label for="id_{{ parameter.nama }}" class="cursor-pointer text-[0.8125rem] font-medium leading-snug text-teks">
+        {{ parameter.label }}
+      </label>
+      {% if parameter.bantuan %}
+        <p class="bantuan-isian !mt-0.5">{{ parameter.bantuan }}</p>
+      {% endif %}
+    </div>
+
+  {% else %}
+    <label for="id_{{ parameter.nama }}" class="label-isian">
+      {{ parameter.label }}
+      {% if parameter.wajib %}<span class="text-[var(--bahaya)]" aria-hidden="true">*</span>{% endif %}
+      {% if parameter.satuan %}<span class="ml-1 font-normal text-teks-lemah">({{ parameter.satuan }})</span>{% endif %}
+    </label>
+
+    {% if parameter.jenis == 'teks_panjang' %}
+      <textarea name="{{ parameter.nama }}" id="id_{{ parameter.nama }}" rows="3"
+                placeholder="{{ parameter.bantuan }}"
+                class="isian resize-y">{{ parameter.bawaan }}</textarea>
+
+    {% elif parameter.jenis == 'pilihan' %}
+      <div class="relative">
+        <select name="{{ parameter.nama }}" id="id_{{ parameter.nama }}"
+                class="isian cursor-pointer appearance-none pr-9">
+          {% for nilai, label in parameter.pilihan %}
+            <option value="{{ nilai }}" {% if nilai == parameter.bawaan %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <i data-lucide="chevron-down"
+           class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teks-lemah"></i>
+      </div>
+
+    {% elif parameter.jenis == 'angka' %}
+      <input type="number" name="{{ parameter.nama }}" id="id_{{ parameter.nama }}"
+             value="{{ parameter.bawaan }}"
+             step="any"
+             {% if parameter.minimum is not None %}min="{{ parameter.minimum }}"{% endif %}
+             {% if parameter.maksimum is not None %}max="{{ parameter.maksimum }}"{% endif %}
+             class="isian tabular-nums">
+
+    {% elif parameter.jenis == 'rentang' %}
+      <div class="flex items-center gap-3">
+        <input type="range" name="{{ parameter.nama }}" id="id_{{ parameter.nama }}"
+               value="{{ parameter.bawaan }}"
+               {% if parameter.minimum is not None %}min="{{ parameter.minimum }}"{% endif %}
+               {% if parameter.maksimum is not None %}max="{{ parameter.maksimum }}"{% endif %}
+               class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[var(--garis-kuat)] accent-[var(--aksen)]">
+        <output for="id_{{ parameter.nama }}"
+                class="min-w-[3rem] rounded-md border border-garis bg-permukaan-redup px-2 py-1 text-center text-xs font-semibold tabular-nums text-teks">
+          {{ parameter.bawaan }}
+        </output>
+      </div>
+
+    {% elif parameter.jenis == 'warna' %}
+      <div class="flex items-center gap-2.5">
+        <input type="color" name="{{ parameter.nama }}" id="id_{{ parameter.nama }}"
+               value="{{ parameter.bawaan|default:'#111827' }}"
+               class="h-10 w-14 cursor-pointer rounded-lg border border-[var(--garis-kuat)] bg-permukaan p-1">
+        <span class="font-mono text-xs text-teks-redup">{{ parameter.bawaan|default:'#111827' }}</span>
+      </div>
+
+    {% elif parameter.jenis == 'berkas_gambar' %}
+      <input type="file" name="{{ parameter.nama }}" id="id_{{ parameter.nama }}"
+             accept="image/png,image/jpeg,image/webp"
+             class="isian cursor-pointer file:mr-3 file:rounded-md file:border-0 file:bg-aksen-lembut file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-aksen-kuat">
+
+    {% elif parameter.nama|punya_sandi %}
+      <div class="relative">
+        <input type="password" name="{{ parameter.nama }}" id="id_{{ parameter.nama }}"
+               autocomplete="off" placeholder="{{ parameter.label }}"
+               class="isian !pr-11">
+        <button type="button" data-lihat-sandi="id_{{ parameter.nama }}"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-teks-lemah transition-colors hover:bg-permukaan-redup hover:text-teks"
+                aria-label="{% translate 'Tampilkan sandi' %}"></button>
+      </div>
+
+    {% else %}
+      <input type="text" name="{{ parameter.nama }}" id="id_{{ parameter.nama }}"
+             value="{{ parameter.bawaan }}" placeholder="{{ parameter.bantuan }}"
+             class="isian">
+    {% endif %}
+
+    {% if parameter.bantuan and parameter.jenis != 'teks_panjang' %}
+      <p class="bantuan-isian">{{ parameter.bantuan }}</p>
+    {% endif %}
+  {% endif %}
+</div>

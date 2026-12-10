@@ -1,0 +1,126 @@
+{% load i18n %}
+{% comment %}
+Kartu status pekerjaan.
+
+Komponen ini menggantikan dirinya sendiri melalui HTMX selama pekerjaan
+masih berjalan, sehingga kemajuan selalu mutakhir tanpa memuat ulang
+seluruh halaman.
+{% endcomment %}
+<div id="kartu-status"
+     {% if berjalan %}hx-get="{% url 'pemrosesan:status_sebagian' pekerjaan.id %}"
+     hx-trigger="every 2000ms"
+     hx-swap="outerHTML"{% endif %}>
+
+  <div class="kartu overflow-hidden">
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-garis px-5 py-4">
+      <div class="flex items-center gap-3">
+        <span class="relative grid h-10 w-10 place-items-center rounded-xl
+          {% if selesai %}bg-[var(--sukses-lembut)] text-[var(--sukses)]
+          {% elif gagal %}bg-[var(--bahaya-lembut)] text-[var(--bahaya)]
+          {% else %}bg-aksen-lembut text-aksen-kuat{% endif %}">
+          {% if berjalan %}
+            <span class="absolute inset-0 animate-ping rounded-xl bg-aksen opacity-15"></span>
+          {% endif %}
+          <i data-lucide="{% if selesai %}circle-check{% elif gagal %}circle-x{% else %}loader-circle{% endif %}"
+             class="h-5 w-5 {% if berjalan %}animate-spin{% endif %}"></i>
+        </span>
+        <div>
+          <p class="text-[0.9375rem] font-semibold text-teks">
+            {% if selesai %}{% translate "Pemrosesan selesai" %}
+            {% elif gagal %}{% translate "Pemrosesan gagal" %}
+            {% else %}{% translate "Sedang memproses" %}{% endif %}
+          </p>
+          <p class="mt-0.5 text-xs text-teks-redup">{{ pekerjaan.pesan_status|default:"Menunggu antrean" }}</p>
+        </div>
+      </div>
+
+      <span class="lencana {{ pekerjaan.status|warna_status }}">
+        <i data-lucide="{{ pekerjaan.status|ikon_status }}" class="h-3 w-3 {% if berjalan %}animate-spin{% endif %}"></i>
+        {{ pekerjaan.get_status_display }}
+      </span>
+    </div>
+
+    <div class="px-5 py-4">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="text-xs font-medium text-teks-redup">{% translate "Kemajuan" %}</span>
+        <span class="text-sm font-bold tabular-nums text-teks">{{ pekerjaan.kemajuan }}%</span>
+      </div>
+      <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--permukaan-redup)]"
+           role="progressbar" aria-valuenow="{{ pekerjaan.kemajuan }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="h-full rounded-full transition-[width] duration-500 ease-lembut
+          {% if gagal %}bg-[var(--bahaya)]{% elif selesai %}bg-[var(--sukses)]{% else %}gradien-merek{% endif %}"
+             style="width: {{ pekerjaan.kemajuan }}%"></div>
+      </div>
+
+      {% if gagal and pekerjaan.galat %}
+        <div class="mt-4 rounded-xl border px-4 py-3 pesan-galat">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="circle-alert" class="mt-0.5 h-4 w-4 shrink-0"></i>
+            <div class="min-w-0">
+              <p class="text-[0.8125rem] font-semibold">{% translate "Alasan kegagalan" %}</p>
+              <p class="mt-1 whitespace-pre-line break-words text-[0.8125rem] font-normal leading-relaxed">{{ pekerjaan.galat }}</p>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if selesai and berkas_keluaran %}
+        <div class="mt-5">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="flex items-center gap-2 text-[0.8125rem] font-semibold text-teks">
+              <i data-lucide="download" class="h-3.5 w-3.5 text-aksen-kuat"></i>
+              {% translate "Berkas hasil" %}
+            </h3>
+            <span class="text-xs text-teks-lemah">
+              {% blocktranslate count jumlah=berkas_keluaran|length %}{{ jumlah }} berkas{% plural %}{{ jumlah }} berkas{% endblocktranslate %}
+            </span>
+          </div>
+
+          <ul class="mt-2.5 divide-y divide-[var(--garis)] overflow-hidden rounded-xl border border-garis">
+            {% for berkas in berkas_keluaran %}
+              <li class="flex flex-wrap items-center gap-3 bg-permukaan px-3.5 py-3">
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-permukaan-redup text-teks-redup">
+                  <i data-lucide="file-text" class="h-4 w-4"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[0.8125rem] font-medium text-teks">{{ berkas.nama_asli }}</p>
+                  <p class="mt-0.5 text-[0.6875rem] tabular-nums text-teks-redup">
+                    {{ berkas.ukuran_byte|ukuran_berkas }}
+                    {% if berkas.jumlah_halaman %}&middot; {{ berkas.jumlah_halaman }} {% translate "halaman" %}{% endif %}
+                  </p>
+                </div>
+                <div class="flex shrink-0 items-center gap-1.5">
+                  {% if berkas.ekstensi == 'pdf' %}
+                    <a href="{% url 'pembaca:baca' berkas.id %}" class="tombol tombol-halus tombol-kecil"
+                       title="{% translate 'Baca di Dokuvia' %}">
+                      <i data-lucide="book-open" class="h-3.5 w-3.5"></i>
+                    </a>
+                    <a href="{% url 'penyunting:sunting' berkas.id %}" class="tombol tombol-halus tombol-kecil"
+                       title="{% translate 'Sunting di Dokuvia' %}">
+                      <i data-lucide="pen-tool" class="h-3.5 w-3.5"></i>
+                    </a>
+                  {% endif %}
+                  <a href="{% url 'pemrosesan:unduh' pekerjaan.id berkas.id %}?token={{ pekerjaan.token_unduh }}"
+                     class="tombol tombol-utama tombol-kecil">
+                    <i data-lucide="download" class="h-3.5 w-3.5"></i>{% translate "Unduh" %}
+                  </a>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'ruang_kerja:simpan' berkas_keluaran.0.id %}" class="mt-3">
+              {% csrf_token %}
+              <input type="hidden" name="berikutnya" value="ruang_kerja:daftar">
+              <button type="submit" class="tombol tombol-kedua tombol-kecil">
+                <i data-lucide="folder-plus" class="h-3.5 w-3.5"></i>{% translate "Simpan ke ruang kerja" %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

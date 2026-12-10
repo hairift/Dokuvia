@@ -1,0 +1,51 @@
+{% extends "asas.html" %}
+{% load i18n %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+
+  <nav class="flex flex-wrap items-center gap-1.5 text-xs text-teks-redup" aria-label="{% translate 'Remah roti' %}">
+    <a href="{% url 'inti:beranda' %}" class="tautan-tenang">{% translate "Beranda" %}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <a href="{% url 'dokumentasi' %}" class="tautan-tenang">{% translate "Dokumentasi" %}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <span class="font-medium text-teks">{{ nama_dokumen }}</span>
+  </nav>
+
+  <div class="mt-6 grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
+
+    <aside class="order-2 lg:order-1">
+      <div class="lg:sticky lg:top-24">
+        <h2 class="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-teks-lemah">{% translate "Daftar dokumen" %}</h2>
+        <nav class="mt-2.5 max-h-[calc(100dvh-10rem)] space-y-0.5 overflow-y-auto gulir-halus" aria-label="{% translate 'Daftar dokumen' %}">
+          {% for dokumen in daftar_dokumen %}
+            <a href="{% url 'dokumentasi_detail' dokumen.slug %}"
+               class="block rounded-lg px-2.5 py-1.5 text-[0.75rem] leading-snug transition-colors
+                 {% if dokumen.slug == slug_aktif %}bg-aksen-lembut font-semibold text-aksen-kuat{% else %}text-teks-redup hover:bg-permukaan-redup hover:text-teks{% endif %}">
+              {{ dokumen.judul }}
+            </a>
+          {% endfor %}
+        </nav>
+      </div>
+    </aside>
+
+    <div class="order-1 min-w-0 lg:order-2">
+      <article class="kartu p-6 sm:p-8">
+        <div class="prosa max-w-none">
+          {{ isi_dokumen|aman_html }}
+        </div>
+      </article>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <a href="{% url 'dokumentasi' %}" class="tombol tombol-kedua tombol-kecil">
+          <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>{% translate "Semua dokumentasi" %}
+        </a>
+        <a href="{{ ALAMAT_REPOSITORI }}/blob/main/dokumentasi/{{ nama_dokumen|slugify }}.md"
+           rel="noopener" target="_blank" class="tombol tombol-halus tombol-kecil">
+          <i data-lucide="github" class="h-3.5 w-3.5"></i>{% translate "Lihat sumber markdown" %}
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

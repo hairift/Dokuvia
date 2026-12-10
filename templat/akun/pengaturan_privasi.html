@@ -1,0 +1,102 @@
+{% extends "akun/_pengaturan.html" %}
+{% load i18n %}
+
+{% block isi_pengaturan %}
+
+<form method="post" class="space-y-6" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="aksi" value="simpan">
+
+  <section class="kartu p-5">
+    <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Penyimpanan data" %}</h2>
+    <p class="mt-1 text-xs leading-relaxed text-teks-redup">
+      {% translate "Atur berapa lama hasil pemrosesan Anda disimpan sebelum dihapus otomatis." %}
+    </p>
+
+    <div class="mt-4 space-y-3.5">
+      <div class="flex items-start gap-3">
+        <input type="checkbox" name="simpan_riwayat" id="id_simpan_riwayat"
+               {% if profil.simpan_riwayat %}checked{% endif %}
+               class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[var(--garis-kuat)] text-[var(--aksen)] focus:ring-2 focus:ring-[var(--aksen-cincir)]">
+        <div>
+          <label for="id_simpan_riwayat" class="cursor-pointer text-[0.8125rem] font-medium text-teks">
+            {% translate "Simpan riwayat pemrosesan" %}
+          </label>
+          <p class="mt-0.5 text-xs leading-relaxed text-teks-redup">
+            {% translate "Bila dimatikan, riwayat tetap dicatat namun tidak ditampilkan pada dasbor Anda." %}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3">
+        <input type="checkbox" name="notifikasi_surel" id="id_notifikasi_surel"
+               {% if profil.notifikasi_surel %}checked{% endif %}
+               class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[var(--garis-kuat)] text-[var(--aksen)] focus:ring-2 focus:ring-[var(--aksen-cincir)]">
+        <div>
+          <label for="id_notifikasi_surel" class="cursor-pointer text-[0.8125rem] font-medium text-teks">
+            {% translate "Kirim pemberitahuan penting melalui surel" %}
+          </label>
+          <p class="mt-0.5 text-xs leading-relaxed text-teks-redup">
+            {% translate "Hanya untuk peristiwa keamanan akun, bukan promosi." %}
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-xs">
+        <label for="id_masa_simpan" class="label-isian">{% translate "Masa simpan hasil (jam)" %}</label>
+        <input type="number" name="masa_simpan_hasil_jam" id="id_masa_simpan"
+               value="{{ profil.masa_simpan_hasil_jam }}" min="1" max="720" step="1"
+               class="isian tabular-nums">
+        <p class="bantuan-isian">{% translate "Rentang 1 sampai 720 jam. Hasil dihapus otomatis setelah masa ini." %}</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="flex justify-end">
+    <button type="submit" class="tombol tombol-utama">
+      <i data-lucide="check" class="h-4 w-4"></i>{% translate "Simpan pengaturan" %}
+    </button>
+  </div>
+</form>
+
+<section class="mt-8 rounded-xl kotak-bahaya p-5">
+  <h2 class="flex items-center gap-2 text-[0.9375rem] font-semibold text-[var(--bahaya)]">
+    <i data-lucide="triangle-alert" class="h-4 w-4"></i>
+    {% translate "Hapus akun" %}
+  </h2>
+  <p class="mt-2 text-xs leading-relaxed text-[var(--bahaya)]">
+    {% translate "Penghapusan akun bersifat permanen. Seluruh pekerjaan, berkas hasil, riwayat aktivitas, dan data profil Anda akan dihapus dan tidak dapat dipulihkan." %}
+  </p>
+
+  <details class="mt-4">
+    <summary class="cursor-pointer text-xs font-semibold text-[var(--bahaya)] underline underline-offset-2">
+      {% translate "Saya mengerti, tampilkan formulir konfirmasi" %}
+    </summary>
+
+    <form method="post" action="{% url 'akun:hapus_akun' %}" class="mt-4 space-y-3.5" novalidate>
+      {% csrf_token %}
+      <div>
+        <label for="id_sandi_hapus" class="label-isian !text-[var(--bahaya)]">{{ formulir_hapus.sandi.label }}</label>
+        <div class="relative">
+          {{ formulir_hapus.sandi }}
+          <button type="button" data-lihat-sandi="id_sandi" data-lihat-sandi-alias="1"
+                  class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-teks-lemah transition-colors hover:bg-permukaan-redup hover:text-teks"
+                  aria-label="{% translate 'Tampilkan sandi' %}"></button>
+        </div>
+        {% if formulir_hapus.sandi.errors %}<p class="galat-isian">{{ formulir_hapus.sandi.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label for="id_konfirmasi" class="label-isian !text-[var(--bahaya)]">{{ formulir_hapus.konfirmasi.label }}</label>
+        {{ formulir_hapus.konfirmasi }}
+        {% if formulir_hapus.konfirmasi.errors %}<p class="galat-isian">{{ formulir_hapus.konfirmasi.errors.0 }}</p>{% endif %}
+      </div>
+
+      <button type="submit" class="tombol tombol-bahaya w-full">
+        <i data-lucide="trash-2" class="h-4 w-4"></i>{% translate "Hapus akun saya secara permanen" %}
+      </button>
+    </form>
+  </details>
+</section>
+
+{% endblock %}

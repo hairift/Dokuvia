@@ -1,0 +1,26 @@
+{% extends "asas.html" %}
+{% load i18n %}
+
+{% block isi %}
+<div class="mx-auto flex min-h-[60vh] max-w-layar flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
+  <p class="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-teks-lemah">500</p>
+  <span class="mt-5 grid h-14 w-14 place-items-center rounded-2xl bg-[var(--bahaya-lembut)] text-[var(--bahaya)]">
+    <i data-lucide="server-crash" class="h-7 w-7"></i>
+  </span>
+  <h1 class="mt-5 text-balance text-[1.75rem] font-bold tracking-[-0.025em] text-teks sm:text-[2rem]">
+    {% translate "Terjadi kesalahan pada server" %}
+  </h1>
+  <p class="mx-auto mt-3 max-w-md text-pretty text-[0.9375rem] leading-relaxed text-teks-redup">
+    {% translate "Kami tidak dapat menyelesaikan permintaan Anda. Berkas Anda tidak diubah dan tidak hilang karena kesalahan ini." %}
+  </p>
+  <p class="mx-auto mt-2 max-w-md text-xs leading-relaxed text-teks-lemah">
+    {% translate "Detail teknis tidak ditampilkan demi keamanan. Bila masalah berlanjut, periksa status sistem atau hubungi administrator." %}
+  </p>
+  <div class="mt-7 flex flex-col gap-2.5 sm:flex-row">
+    <a href="{% url 'inti:beranda' %}" class="tombol tombol-utama">{% translate "Kembali ke beranda" %}</a>
+    <a href="{% url 'kesehatan' %}" class="tombol tombol-kedua">
+      <i data-lucide="activity" class="h-4 w-4"></i>{% translate "Periksa status sistem" %}
+    </a>
+  </div>
+</div>
+{% endblock %}

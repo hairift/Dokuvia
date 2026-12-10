@@ -1,0 +1,108 @@
+{% extends "asas.html" %}
+{% load i18n %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+
+  <nav class="flex items-center gap-1.5 text-xs text-teks-redup" aria-label="{% translate 'Remah roti' %}">
+    <a href="{% url 'inti:beranda' %}" class="tautan-tenang">{% translate "Beranda" %}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <span class="font-medium text-teks">{% translate "Katalog alat" %}</span>
+  </nav>
+
+  <div class="mt-5 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <div class="max-w-2xl">
+      <h1 class="text-[1.875rem] font-bold tracking-[-0.025em] text-teks sm:text-[2.125rem]">
+        {% translate "Katalog alat" %}
+      </h1>
+      <p class="mt-2 text-pretty text-[0.9375rem] leading-relaxed text-teks-redup">
+        {% translate "Seluruh alat Dokuvia dalam satu halaman. Pilih kategori untuk mempersempit pilihan, atau cari langsung nama alatnya." %}
+      </p>
+    </div>
+
+    <form method="get" action="{% url 'alat_pdf:katalog' %}" class="w-full lg:w-80" role="search">
+      {% if kategori_aktif %}<input type="hidden" name="kategori" value="{{ kategori_aktif }}">{% endif %}
+      <label class="sr-only" for="cari-alat">{% translate "Cari alat" %}</label>
+      <div class="relative">
+        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teks-lemah"></i>
+        <input type="search" id="cari-alat" name="cari" value="{{ kata_kunci }}"
+               placeholder="{% translate 'Cari alat, misalnya gabung atau kompres' %}"
+               class="isian !pl-9">
+      </div>
+    </form>
+  </div>
+
+  <div class="mt-7 flex flex-wrap items-center gap-1.5">
+    <a href="{% url 'alat_pdf:katalog' %}{% if kata_kunci %}?cari={{ kata_kunci|urlencode }}{% endif %}"
+       class="tab {% if not kategori_aktif %}tab-aktif{% endif %}">
+      <i data-lucide="layout-grid" class="h-3.5 w-3.5"></i>
+      {% translate "Semua" %}
+    </a>
+    {% for kode in urutan_kategori %}
+      {% with info=kategori_alat|lookup:kode %}
+        <a href="?kategori={{ kode }}{% if kata_kunci %}&amp;cari={{ kata_kunci|urlencode }}{% endif %}"
+           class="tab {% if kategori_aktif == kode %}tab-aktif{% endif %}">
+          <i data-lucide="{{ info.ikon }}" class="h-3.5 w-3.5"></i>
+          {{ info.nama }}
+        </a>
+      {% endwith %}
+    {% endfor %}
+  </div>
+
+  <p class="mt-5 text-xs text-teks-redup">
+    {% blocktranslate count jumlah=jumlah_hasil %}{{ jumlah }} alat ditemukan{% plural %}{{ jumlah }} alat ditemukan{% endblocktranslate %}
+    {% if kata_kunci %}
+      {% blocktranslate %}untuk pencarian "{{ kata_kunci }}"{% endblocktranslate %}
+    {% endif %}
+  </p>
+
+  {% if jumlah_hasil == 0 %}
+    <div class="mt-10 kartu flex flex-col items-center justify-center px-6 py-16 text-center">
+      <span class="grid h-12 w-12 place-items-center rounded-xl bg-permukaan-redup text-teks-lemah">
+        <i data-lucide="search-x" class="h-6 w-6"></i>
+      </span>
+      <h2 class="mt-4 text-base font-semibold text-teks">{% translate "Tidak ada alat yang cocok" %}</h2>
+      <p class="mt-1.5 max-w-sm text-[0.8125rem] leading-relaxed text-teks-redup">
+        {% translate "Coba kata kunci lain, atau jelajahi seluruh kategori untuk menemukan alat yang Anda butuhkan." %}
+      </p>
+      <a href="{% url 'alat_pdf:katalog' %}" class="tombol tombol-kedua mt-5">{% translate "Tampilkan semua alat" %}</a>
+    </div>
+  {% else %}
+    {% for kode in urutan_kategori %}
+      {% with daftar=kelompok_alat|lookup:kode info=kategori_alat|lookup:kode %}
+        {% if daftar %}
+          <section class="mt-10" aria-labelledby="kategori-{{ kode }}">
+            <div class="flex items-baseline justify-between gap-4 border-b border-garis pb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="grid h-8 w-8 place-items-center rounded-lg bg-aksen-lembut text-aksen-kuat">
+                  <i data-lucide="{{ info.ikon }}" class="h-4 w-4"></i>
+                </span>
+                <h2 id="kategori-{{ kode }}" class="text-[1.0625rem] font-semibold tracking-tight text-teks">
+                  {{ info.nama }}
+                </h2>
+              </div>
+              <span class="text-xs text-teks-lemah">{{ daftar|length }} {% translate "alat" %}</span>
+            </div>
+            <p class="mt-2 text-[0.8125rem] text-teks-redup">{{ info.ringkasan }}</p>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {% for alat in daftar %}
+                <a href="{% url 'alat_pdf:detail' alat.kode %}" class="kartu kartu-interaktif group flex items-start gap-3.5 p-4">
+                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-garis bg-permukaan-redup text-aksen-kuat transition-colors group-hover:border-transparent group-hover:bg-aksen-lembut">
+                    <i data-lucide="{{ alat.ikon }}" class="h-[18px] w-[18px]"></i>
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-[0.875rem] font-semibold leading-snug text-teks">{{ alat.nama }}</h3>
+                    <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-teks-redup">{{ alat.ringkasan }}</p>
+                  </div>
+                  <i data-lucide="chevron-right" class="mt-1 h-4 w-4 shrink-0 text-teks-lemah transition-transform group-hover:translate-x-0.5 group-hover:text-aksen-kuat"></i>
+                </a>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      {% endwith %}
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

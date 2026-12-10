@@ -1,0 +1,234 @@
+{% extends "asas.html" %}
+{% load i18n %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.1em] text-aksen-kuat">{% translate "Dasbor" %}</p>
+      <h1 class="mt-2 text-[1.625rem] font-bold tracking-[-0.025em] text-teks sm:text-[1.875rem]">
+        {% blocktranslate with nama=user.get_short_name %}Halo, {{ nama }}{% endblocktranslate %}
+      </h1>
+      <p class="mt-1.5 text-[0.875rem] text-teks-redup">
+        {% translate "Berikut ringkasan aktivitas dokumen Anda." %}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'alat_pdf:katalog' %}" class="tombol tombol-utama">
+        <i data-lucide="plus" class="h-4 w-4"></i>{% translate "Alat baru" %}
+      </a>
+      <a href="{% url 'riwayat:daftar' %}" class="tombol tombol-kedua">
+        <i data-lucide="history" class="h-4 w-4"></i>{% translate "Riwayat" %}
+      </a>
+    </div>
+  </div>
+
+  <div class="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="kartu p-4">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-xs font-medium text-teks-redup">{% translate "Total pekerjaan" %}</p>
+        <i data-lucide="layers" class="h-4 w-4 text-teks-lemah"></i>
+      </div>
+      <p class="mt-2 text-2xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.total|angka_indonesia }}</p>
+      <p class="mt-1 text-[0.6875rem] text-teks-lemah">{% translate "sejak akun dibuat" %}</p>
+    </div>
+
+    <div class="kartu p-4">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-xs font-medium text-teks-redup">{% translate "Berhasil" %}</p>
+        <i data-lucide="circle-check" class="h-4 w-4 text-[var(--sukses)]"></i>
+      </div>
+      <p class="mt-2 text-2xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.selesai|angka_indonesia }}</p>
+      <p class="mt-1 text-[0.6875rem] text-teks-lemah">
+        {{ statistik.halaman|angka_indonesia }} {% translate "halaman diproses" %}
+      </p>
+    </div>
+
+    <div class="kartu p-4">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-xs font-medium text-teks-redup">{% translate "Sedang berjalan" %}</p>
+        <i data-lucide="loader-circle" class="h-4 w-4 text-aksen-kuat"></i>
+      </div>
+      <p class="mt-2 text-2xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.berjalan|angka_indonesia }}</p>
+      <p class="mt-1 text-[0.6875rem] text-teks-lemah">{% translate "menunggu atau diproses" %}</p>
+    </div>
+
+    <div class="kartu p-4">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-xs font-medium text-teks-redup">{% translate "Data diproses" %}</p>
+        <i data-lucide="hard-drive" class="h-4 w-4 text-[var(--ungu)]"></i>
+      </div>
+      <p class="mt-2 text-2xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.ukuran|ukuran_berkas }}</p>
+      <p class="mt-1 text-[0.6875rem] text-teks-lemah">
+        {% if statistik.gagal %}{{ statistik.gagal }} {% translate "pekerjaan gagal" %}{% else %}{% translate "tanpa kegagalan" %}{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+
+    <div class="space-y-6">
+      <section class="kartu overflow-hidden">
+        <div class="flex items-center justify-between gap-3 border-b border-garis px-5 py-4">
+          <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Pekerjaan terakhir" %}</h2>
+          <a href="{% url 'riwayat:daftar' %}" class="text-xs font-semibold tautan">{% translate "Lihat semua" %}</a>
+        </div>
+
+        {% if pekerjaan_terakhir %}
+          <div class="overflow-x-auto">
+            <table class="tabel">
+              <thead>
+                <tr>
+                  <th scope="col">{% translate "Alat" %}</th>
+                  <th scope="col" class="hidden sm:table-cell">{% translate "Waktu" %}</th>
+                  <th scope="col">{% translate "Status" %}</th>
+                  <th scope="col" class="text-right">{% translate "Aksi" %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for butir in pekerjaan_terakhir %}
+                  <tr>
+                    <td>
+                      <a href="{% url 'pemrosesan:status' butir.id %}" class="flex items-center gap-2.5 group">
+                        <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-permukaan-redup text-aksen-kuat">
+                          <i data-lucide="file-cog" class="h-3.5 w-3.5"></i>
+                        </span>
+                        <span class="min-w-0">
+                          <span class="block truncate text-[0.8125rem] font-medium text-teks group-hover:text-aksen-kuat">{{ butir.nama_alat }}</span>
+                          <span class="block text-[0.6875rem] text-teks-lemah">{{ butir.kategori_alat|default:"-" }}</span>
+                        </span>
+                      </a>
+                    </td>
+                    <td class="hidden sm:table-cell">
+                      <span class="text-xs text-teks-redup">{{ butir.dibuat_pada|waktu_relatif }}</span>
+                    </td>
+                    <td>
+                      <span class="lencana {{ butir.status|warna_status }}">
+                        <i data-lucide="{{ butir.status|ikon_status }}" class="h-3 w-3"></i>
+                        {{ butir.get_status_display }}
+                      </span>
+                    </td>
+                    <td class="text-right">
+                      <a href="{% url 'pemrosesan:status' butir.id %}" class="tombol tombol-halus tombol-kecil">
+                        {% translate "Buka" %}
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="px-5 py-14 text-center">
+            <span class="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-permukaan-redup text-teks-lemah">
+              <i data-lucide="file-plus" class="h-6 w-6"></i>
+            </span>
+            <p class="mt-4 text-[0.875rem] font-semibold text-teks">{% translate "Belum ada pekerjaan" %}</p>
+            <p class="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-teks-redup">
+              {% translate "Mulai dengan memilih alat dari katalog. Hasil pemrosesan akan muncul di sini." %}
+            </p>
+            <a href="{% url 'alat_pdf:katalog' %}" class="tombol tombol-utama tombol-kecil mt-4">
+              {% translate "Buka katalog alat" %}
+            </a>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="kartu p-5">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Aktivitas tujuh hari terakhir" %}</h2>
+          <span class="text-xs text-teks-lemah">{% translate "jumlah pekerjaan per hari" %}</span>
+        </div>
+
+        {% if aktivitas_harian %}
+          <div class="mt-5 flex h-32 items-end gap-2" role="img"
+               aria-label="{% translate 'Grafik batang jumlah pekerjaan per hari selama tujuh hari terakhir' %}">
+            {% for butir in aktivitas_harian %}
+              <div class="group flex flex-1 flex-col items-center justify-end gap-1.5">
+                <span class="text-[0.625rem] font-semibold tabular-nums text-teks-redup opacity-0 transition-opacity group-hover:opacity-100">
+                  {{ butir.jumlah }}
+                </span>
+                <div class="w-full rounded-t-md gradien-merek transition-opacity hover:opacity-80"
+                     style="height: {{ butir.tinggi }}%; min-height: 3px;"></div>
+                <span class="text-[0.625rem] tabular-nums text-teks-lemah">{{ butir.tanggal|date:"d/m" }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="mt-4 rounded-xl border border-dashed border-garis px-4 py-8 text-center text-xs text-teks-redup">
+            {% translate "Belum ada aktivitas dalam tujuh hari terakhir." %}
+          </p>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="space-y-4">
+      <section class="kartu p-5">
+        <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Alat paling sering dipakai" %}</h2>
+        {% if alat_populer %}
+          <ul class="mt-3.5 space-y-2.5">
+            {% for butir in alat_populer %}
+              <li>
+                <a href="{% url 'alat_pdf:detail' butir.kode_alat %}" class="group flex items-center gap-2.5">
+                  <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-aksen-lembut text-aksen-kuat">
+                    <i data-lucide="{{ butir.ikon|default:'file' }}" class="h-3.5 w-3.5"></i>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate text-[0.8125rem] font-medium text-teks group-hover:text-aksen-kuat">{{ butir.nama_alat }}</span>
+                    <span class="block truncate text-[0.6875rem] text-teks-lemah">{{ butir.kategori_nama }}</span>
+                  </span>
+                  <span class="shrink-0 text-[0.6875rem] font-semibold tabular-nums text-teks-redup">{{ butir.jumlah }}x</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="mt-3 text-xs text-teks-redup">{% translate "Belum ada data pemakaian." %}</p>
+        {% endif %}
+      </section>
+
+      <section class="kartu p-5">
+        <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Aktivitas akun" %}</h2>
+        {% if riwayat_terakhir %}
+          <ul class="mt-3.5 space-y-3">
+            {% for butir in riwayat_terakhir %}
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-aksen"></span>
+                <div class="min-w-0">
+                  <p class="text-[0.75rem] leading-snug text-teks">{{ butir.keterangan|default:butir.get_jenis_display }}</p>
+                  <p class="mt-0.5 text-[0.625rem] text-teks-lemah">{{ butir.dibuat_pada|waktu_relatif }}</p>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+          <a href="{% url 'riwayat:aktivitas' %}" class="tombol tombol-kedua tombol-kecil mt-4 w-full">
+            {% translate "Lihat jejak lengkap" %}
+          </a>
+        {% else %}
+          <p class="mt-3 text-xs text-teks-redup">{% translate "Belum ada aktivitas tercatat." %}</p>
+        {% endif %}
+      </section>
+
+      <section class="kartu p-5">
+        <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Akses cepat" %}</h2>
+        <div class="mt-3 grid gap-1.5">
+          <a href="{% url 'ruang_kerja:daftar' %}" class="tab w-full justify-start">
+            <i data-lucide="folder-open" class="h-4 w-4"></i>{% translate "Ruang kerja" %}
+          </a>
+          <a href="{% url 'akun:pengaturan_profil' %}" class="tab w-full justify-start">
+            <i data-lucide="settings" class="h-4 w-4"></i>{% translate "Pengaturan akun" %}
+          </a>
+          <a href="{% url 'akun:pengaturan_privasi' %}" class="tab w-full justify-start">
+            <i data-lucide="lock" class="h-4 w-4"></i>{% translate "Privasi dan data" %}
+          </a>
+          <a href="{% url 'dokumentasi_detail' 'panduan-pengguna' %}" class="tab w-full justify-start">
+            <i data-lucide="book-open" class="h-4 w-4"></i>{% translate "Panduan pengguna" %}
+          </a>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

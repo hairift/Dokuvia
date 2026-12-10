@@ -1,0 +1,163 @@
+{% extends "asas.html" %}
+{% load i18n %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+
+  <div class="max-w-2xl">
+    <p class="text-xs font-semibold uppercase tracking-[0.1em] text-aksen-kuat">{% translate "Kebijakan privasi" %}</p>
+    <h1 class="mt-3 text-balance text-[2rem] font-bold leading-[1.15] tracking-[-0.03em] text-teks sm:text-[2.5rem]">
+      {% translate "Bagaimana Dokuvia menangani berkas dan data Anda" %}
+    </h1>
+    <p class="mt-4 text-pretty text-[0.9375rem] leading-relaxed text-teks-redup">
+      {% translate "Kebijakan ini menjelaskan data apa yang diproses Dokuvia, untuk apa data tersebut dipakai, berapa lama disimpan, dan bagaimana Anda dapat mengendalikannya." %}
+    </p>
+    <p class="mt-3 text-xs text-teks-lemah">
+      {% translate "Terakhir diperbarui" %}: {{ TAHUN_SEKARANG }}
+    </p>
+  </div>
+
+  <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+
+    <div class="prosa max-w-baca">
+
+      <h2>{% translate "Ringkasan singkat" %}</h2>
+      <ul>
+        <li>{% translate "Isi dokumen Anda tidak dibaca untuk tujuan selain menjalankan alat yang Anda pilih." %}</li>
+        <li>{% translate "Berkas tidak dijual, tidak dibagikan, dan tidak dipakai untuk melatih model kecerdasan buatan." %}</li>
+        <li>{% translate "Hasil pemrosesan dihapus otomatis setelah masa simpan berakhir." %}</li>
+        <li>{% translate "Anda dapat menghapus akun beserta seluruh dokumen terkait kapan saja." %}</li>
+      </ul>
+
+      <h2>{% translate "Data yang kami proses" %}</h2>
+
+      <h3>{% translate "Berkas dokumen" %}</h3>
+      <p>
+        {% translate "Berkas yang Anda unggah disimpan pada penyimpanan server dengan nama internal acak, bukan nama asli Anda. Metadata seperti jumlah halaman, ukuran, dan sidik SHA-256 dicatat untuk keperluan verifikasi dan pemrosesan." %}
+      </p>
+
+      <h3>{% translate "Data akun" %}</h3>
+      <p>
+        {% translate "Bila Anda membuat akun, kami menyimpan alamat surel, nama pengguna, nama lengkap, dan sandi yang sudah di-hash dengan algoritma Argon2. Sandi asli tidak pernah disimpan dan tidak dapat dibaca oleh administrator." %}
+      </p>
+
+      <h3>{% translate "Data teknis" %}</h3>
+      <p>
+        {% translate "Alamat IP dan agen peramban dicatat pada jejak aktivitas dan catatan audit keamanan. Data ini dipakai untuk mendeteksi penyalahgunaan dan membantu Anda meninjau sesi yang aktif." %}
+      </p>
+
+      <h3>{% translate "Yang tidak kami proses" %}</h3>
+      <ul>
+        <li>{% translate "Kami tidak memakai cookie iklan maupun pelacak pihak ketiga." %}</li>
+        <li>{% translate "Kami tidak mengirim isi dokumen ke layanan analitik." %}</li>
+        <li>{% translate "Kami tidak menyimpan sandi dokumen PDF yang Anda buka pada log aplikasi." %}</li>
+      </ul>
+
+      <h2>{% translate "Masa simpan" %}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>{% translate "Jenis data" %}</th>
+            <th>{% translate "Masa simpan" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{% translate "Hasil pemrosesan tanpa akun (tamu)" %}</td>
+            <td>{{ masa_simpan_menit }} {% translate "menit setelah selesai diproses" %}</td>
+          </tr>
+          <tr>
+            <td>{% translate "Hasil pemrosesan dengan akun" %}</td>
+            <td>{{ masa_simpan_terdaftar_jam }} {% translate "jam, dapat diubah pada halaman privasi akun" %}</td>
+          </tr>
+          <tr>
+            <td>{% translate "Berkas masukan" %}</td>
+            <td>{% translate "Mengikuti masa simpan pekerjaan terkait" %}</td>
+          </tr>
+          <tr>
+            <td>{% translate "Jejak aktivitas" %}</td>
+            <td>{% translate "Selama akun aktif, terhapus saat akun dihapus" %}</td>
+          </tr>
+          <tr>
+            <td>{% translate "Catatan audit keamanan" %}</td>
+            <td>{% translate "Disimpan terbatas untuk keperluan investigasi insiden" %}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>{% translate "Batas ukuran dan jumlah" %}</h2>
+      <p>
+        {% blocktranslate %}Ukuran maksimal satu berkas adalah {{ batas_mb }} MB. Batas ini melindungi server dari kehabisan memori dan menjaga waktu pemrosesan tetap wajar.{% endblocktranslate %}
+      </p>
+
+      <h2>{% translate "Keamanan" %}</h2>
+      <ul>
+        <li>{% translate "Setiap permintaan berkas memeriksa kepemilikan pekerjaan sebelum berkas dikirim." %}</li>
+        <li>{% translate "Tipe berkas divalidasi dari tanda tangan biner, bukan hanya ekstensi nama berkas." %}</li>
+        <li>{% translate "Formulir dilindungi token CSRF dan permintaan dibatasi lajunya." %}</li>
+        <li>{% translate "Kebijakan keamanan konten membatasi sumber skrip, gaya, dan gambar." %}</li>
+        <li>{% translate "Token atur ulang sandi disimpan sebagai sidik SHA-256 dan hanya berlaku sekali." %}</li>
+      </ul>
+
+      <h2>{% translate "Hak Anda" %}</h2>
+      <ul>
+        <li>{% translate "Melihat dan mengunduh seluruh hasil pemrosesan Anda selama masa simpan berlaku." %}</li>
+        <li>{% translate "Menghapus satu pekerjaan beserta berkasnya kapan saja." %}</li>
+        <li>{% translate "Mencabut sesi aktif pada perangkat lain." %}</li>
+        <li>{% translate "Menghapus akun beserta seluruh dokumen terkait secara permanen." %}</li>
+        <li>{% translate "Mengubah masa simpan hasil melalui halaman pengaturan privasi." %}</li>
+      </ul>
+
+      <h2>{% translate "Perubahan kebijakan" %}</h2>
+      <p>
+        {% translate "Bila kebijakan ini berubah secara material, versi baru akan diterbitkan bersama catatan perubahan proyek. Tanggal pembaruan pada halaman ini selalu mencerminkan versi yang berlaku." %}
+      </p>
+
+      <h2>{% translate "Hubungi kami" %}</h2>
+      <p>
+        {% blocktranslate %}Pertanyaan tentang privasi dapat disampaikan melalui kanal yang tercantum pada repositori proyek.{% endblocktranslate %}
+        <a href="{{ ALAMAT_REPOSITORI }}" rel="noopener" target="_blank">{{ ALAMAT_REPOSITORI }}</a>
+      </p>
+    </div>
+
+    <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+      <div class="kartu p-4">
+        <h2 class="text-[0.8125rem] font-semibold text-teks">{% translate "Poin utama" %}</h2>
+        <ul class="mt-3 space-y-2.5">
+          <li class="flex items-start gap-2">
+            <i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sukses)]"></i>
+            <span class="text-[0.75rem] leading-relaxed text-teks-redup">{% translate "Tidak ada iklan atau pelacak pihak ketiga" %}</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sukses)]"></i>
+            <span class="text-[0.75rem] leading-relaxed text-teks-redup">{% translate "Sandi di-hash dengan Argon2" %}</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sukses)]"></i>
+            <span class="text-[0.75rem] leading-relaxed text-teks-redup">{% translate "Berkas dihapus otomatis" %}</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sukses)]"></i>
+            <span class="text-[0.75rem] leading-relaxed text-teks-redup">{% translate "Akun dapat dihapus permanen" %}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="kartu p-4">
+        <h2 class="text-[0.8125rem] font-semibold text-teks">{% translate "Dokumen terkait" %}</h2>
+        <div class="mt-2.5 flex flex-col gap-1">
+          <a href="{% url 'dokumentasi_detail' 'dokumentasi-keamanan' %}" class="tab w-full justify-start !text-xs">
+            <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>{% translate "Dokumentasi keamanan" %}
+          </a>
+          <a href="{% url 'dokumentasi_detail' 'kebijakan-privasi' %}" class="tab w-full justify-start !text-xs">
+            <i data-lucide="file-text" class="h-3.5 w-3.5"></i>{% translate "Versi markdown" %}
+          </a>
+          <a href="{% url 'lisensi' %}" class="tab w-full justify-start !text-xs">
+            <i data-lucide="scale" class="h-3.5 w-3.5"></i>{% translate "Lisensi" %}
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

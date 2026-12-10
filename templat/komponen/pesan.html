@@ -1,0 +1,24 @@
+{% load i18n %}
+{% if messages %}
+  <div class="tanpa-cetak mx-auto w-full max-w-layar px-4 pt-4 sm:px-6 lg:px-8" role="status" aria-live="polite">
+    <div class="flex flex-col gap-2">
+      {% for pesan in messages %}
+        <div x-data="pesan" x-show="tampil" x-transition.opacity.duration.200ms
+             class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-halus
+               {% if pesan.tags == 'success' %}pesan-sukses
+               {% elif pesan.tags == 'error' %}pesan-galat
+               {% elif pesan.tags == 'warning' %}pesan-peringatan
+               {% else %}pesan-info{% endif %}">
+          <i data-lucide="{% if pesan.tags == 'success' %}circle-check{% elif pesan.tags == 'error' %}circle-alert{% elif pesan.tags == 'warning' %}triangle-alert{% else %}info{% endif %}"
+             class="mt-0.5 h-4 w-4 shrink-0"></i>
+          <p class="flex-1 font-medium leading-relaxed">{{ pesan }}</p>
+          <button type="button" @click="tutup"
+                  class="shrink-0 rounded-md p-1 opacity-60 transition-opacity hover:opacity-100"
+                  aria-label="{% translate 'Tutup pemberitahuan' %}">
+            <i data-lucide="x" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}

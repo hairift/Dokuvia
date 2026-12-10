@@ -1,0 +1,368 @@
+{% extends "asas.html" %}
+{% load i18n static %}
+
+{% block kelas_utama %}{% endblock %}
+
+{% block isi %}
+
+<section class="relative overflow-hidden">
+  <div class="pola-kisi pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-40" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute left-1/2 top-[-10rem] h-[30rem] w-[52rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,0.16),transparent)] blur-2xl"
+       aria-hidden="true"></div>
+
+  <div class="relative mx-auto max-w-layar px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-24 lg:pt-24">
+    <div class="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+
+      <div class="animate-masuk-atas">
+        <a href="{% url 'dokumentasi_detail' 'daftar-fitur' %}"
+           class="inline-flex items-center gap-2 rounded-full border border-garis bg-permukaan px-3 py-1.5 text-xs font-semibold text-teks-redup shadow-halus transition-colors hover:border-garis-kuat hover:text-teks">
+          <span class="relative flex h-1.5 w-1.5">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-aksen opacity-60"></span>
+            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-aksen"></span>
+          </span>
+          {% blocktranslate with jumlah=statistik.jumlah_alat %}{{ jumlah }} alat PDF dalam satu ruang kerja{% endblocktranslate %}
+          <i data-lucide="arrow-right" class="h-3 w-3"></i>
+        </a>
+
+        <h1 class="mt-6 text-balance text-[2.5rem] font-bold leading-[1.08] tracking-[-0.035em] text-teks sm:text-[3.25rem] lg:text-[3.5rem]">
+          {% translate "Setiap dokumen." %}
+          <br>
+          <span class="teks-gradien">{% translate "Satu ruang kerja." %}</span>
+        </h1>
+
+        <p class="mt-5 max-w-xl text-pretty text-[1.0625rem] leading-relaxed text-teks-redup">
+          {% translate "Gabungkan, pisahkan, konversi, sunting, kompres, dan amankan berkas PDF tanpa berpindah aplikasi. Dokuvia mengerjakan seluruh alur dokumen Anda di satu tempat yang cepat dan terbuka." %}
+        </p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a href="{% url 'alat_pdf:katalog' %}" class="tombol tombol-utama tombol-besar">
+            <i data-lucide="sparkles" class="h-[18px] w-[18px]"></i>
+            {% translate "Mulai gunakan alat" %}
+          </a>
+          {% if not user.is_authenticated %}
+            <a href="{% url 'akun:daftar' %}" class="tombol tombol-kedua tombol-besar">
+              {% translate "Buat akun gratis" %}
+            </a>
+          {% else %}
+            <a href="{% url 'dasbor:beranda' %}" class="tombol tombol-kedua tombol-besar">
+              <i data-lucide="layout-dashboard" class="h-[18px] w-[18px]"></i>
+              {% translate "Buka dasbor" %}
+            </a>
+          {% endif %}
+        </div>
+
+        <p class="mt-4 flex items-center gap-1.5 text-xs text-teks-lemah">
+          <i data-lucide="lock" class="h-3.5 w-3.5"></i>
+          {% translate "Tanpa perlu kartu kredit. Berkas dihapus otomatis setelah masa simpan berakhir." %}
+        </p>
+
+        <dl class="mt-10 grid max-w-lg grid-cols-2 gap-x-6 gap-y-5 border-t border-garis pt-7 sm:grid-cols-4">
+          <div>
+            <dt class="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-teks-lemah">{% translate "Alat" %}</dt>
+            <dd class="mt-1 text-xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.jumlah_alat }}</dd>
+          </div>
+          <div>
+            <dt class="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-teks-lemah">{% translate "Dokumen" %}</dt>
+            <dd class="mt-1 text-xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.dokumen_selesai|angka_indonesia }}</dd>
+          </div>
+          <div>
+            <dt class="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-teks-lemah">{% translate "Halaman" %}</dt>
+            <dd class="mt-1 text-xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.halaman_diproses|angka_indonesia }}</dd>
+          </div>
+          <div>
+            <dt class="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-teks-lemah">{% translate "Pengguna" %}</dt>
+            <dd class="mt-1 text-xl font-bold tabular-nums tracking-tight text-teks">{{ statistik.pengguna_terdaftar|angka_indonesia }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="relative animate-masuk-atas [animation-delay:120ms]">
+        <div class="pointer-events-none absolute -inset-6 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(139,92,246,0.14),transparent)] blur-xl" aria-hidden="true"></div>
+
+        <div class="relative kartu-tinggi overflow-hidden">
+          <div class="flex items-center gap-2 border-b border-garis bg-permukaan-redup px-4 py-2.5">
+            <span class="flex gap-1.5" aria-hidden="true">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#f87171]"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-[#fbbf24]"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-[#4ade80]"></span>
+            </span>
+            <div class="ml-2 flex flex-1 items-center gap-1.5 rounded-md border border-garis bg-permukaan px-2 py-1">
+              <i data-lucide="lock" class="h-2.5 w-2.5 text-teks-lemah"></i>
+              <span class="font-mono text-[0.625rem] text-teks-lemah">dokuvia.app/alat/gabung-pdf</span>
+            </div>
+          </div>
+
+          <div class="space-y-4 p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="grid h-9 w-9 place-items-center rounded-lg bg-aksen-lembut text-aksen-kuat">
+                  <i data-lucide="layers" class="h-[18px] w-[18px]"></i>
+                </span>
+                <div>
+                  <p class="text-sm font-semibold text-teks">{% translate "Gabungkan PDF" %}</p>
+                  <p class="text-[0.6875rem] text-teks-redup">{% translate "Atur Halaman" %}</p>
+                </div>
+              </div>
+              <span class="lencana status-selesai">
+                <i data-lucide="circle-check" class="h-3 w-3"></i>{% translate "Selesai" %}
+              </span>
+            </div>
+
+            <div class="jatuh px-4 py-5 text-center">
+              <i data-lucide="upload-cloud" class="mx-auto h-6 w-6 text-teks-lemah"></i>
+              <p class="mt-2 text-xs font-medium text-teks">{% translate "Lepas berkas di sini" %}</p>
+              <p class="mt-0.5 text-[0.6875rem] text-teks-lemah">PDF, maksimal {{ BATAS_UKURAN_MB }} MB</p>
+            </div>
+
+            <ul class="divide-y divide-[var(--garis)] overflow-hidden rounded-lg border border-garis">
+              <li class="flex items-center gap-2.5 px-3 py-2">
+                <i data-lucide="file-text" class="h-3.5 w-3.5 shrink-0 text-[#ef4444]"></i>
+                <span class="flex-1 truncate text-[0.6875rem] font-medium text-teks">Laporan Tahunan 2026.pdf</span>
+                <span class="text-[0.6875rem] tabular-nums text-teks-lemah">2,4 MB</span>
+              </li>
+              <li class="flex items-center gap-2.5 px-3 py-2">
+                <i data-lucide="file-text" class="h-3.5 w-3.5 shrink-0 text-[#ef4444]"></i>
+                <span class="flex-1 truncate text-[0.6875rem] font-medium text-teks">Lampiran Keuangan.pdf</span>
+                <span class="text-[0.6875rem] tabular-nums text-teks-lemah">1,1 MB</span>
+              </li>
+            </ul>
+
+            <div class="flex items-center justify-between rounded-lg bg-permukaan-redup px-3 py-2.5">
+              <span class="flex items-center gap-1.5 text-[0.6875rem] font-medium text-teks-redup">
+                <i data-lucide="circle-check" class="h-3.5 w-3.5 text-[var(--sukses)]"></i>
+                {% translate "2 dokumen digabung" %}
+              </span>
+              <span class="tombol tombol-utama tombol-kecil !text-[0.6875rem]">
+                <i data-lucide="download" class="h-3 w-3"></i>{% translate "Unduh" %}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between gap-3 rounded-xl border border-garis bg-permukaan px-3.5 py-2.5 shadow-halus">
+          <p class="flex items-center gap-1.5 text-[0.6875rem] font-medium text-teks-redup">
+            <i data-lucide="zap" class="h-3.5 w-3.5 text-[var(--peringatan)]"></i>
+            {% translate "Diproses di server Dokuvia, tanpa layanan pihak ketiga" %}
+          </p>
+          <span class="lencana status-selesai shrink-0">
+            <i data-lucide="shield-check" class="h-3 w-3"></i>{% translate "Aman" %}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="border-y border-garis bg-permukaan py-5">
+  <div class="mx-auto max-w-layar px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
+      <div class="flex items-center gap-3">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-aksen-lembut text-aksen-kuat">
+          <i data-lucide="shield-check" class="h-[18px] w-[18px]"></i>
+        </span>
+        <div>
+          <p class="text-[0.8125rem] font-semibold text-teks">{% translate "Aman dan terpercaya" %}</p>
+          <p class="text-[0.6875rem] text-teks-redup">{% translate "Validasi tanda tangan berkas" %}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--ungu-lembut)] text-[var(--ungu)]">
+          <i data-lucide="zap" class="h-[18px] w-[18px]"></i>
+        </span>
+        <div>
+          <p class="text-[0.8125rem] font-semibold text-teks">{% translate "Cepat dan efisien" %}</p>
+          <p class="text-[0.6875rem] text-teks-redup">{% translate "Pemrosesan asinkron" %}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-aksen-lembut text-aksen-kuat">
+          <i data-lucide="layout-grid" class="h-[18px] w-[18px]"></i>
+        </span>
+        <div>
+          <p class="text-[0.8125rem] font-semibold text-teks">{% translate "Lengkap dan serbaguna" %}</p>
+          <p class="text-[0.6875rem] text-teks-redup">{% blocktranslate %}{{ jumlah_kategori|default:7 }} kategori alat{% endblocktranslate %}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--ungu-lembut)] text-[var(--ungu)]">
+          <i data-lucide="cloud" class="h-[18px] w-[18px]"></i>
+        </span>
+        <div>
+          <p class="text-[0.8125rem] font-semibold text-teks">{% translate "Akses di mana saja" %}</p>
+          <p class="text-[0.6875rem] text-teks-redup">{% translate "Antarmuka responsif" %}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="kategori" class="mx-auto max-w-layar px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+  <div class="max-w-2xl">
+    <p class="text-xs font-semibold uppercase tracking-[0.1em] text-aksen-kuat">{% translate "Kategori alat" %}</p>
+    <h2 class="mt-2.5 text-balance text-[1.875rem] font-bold tracking-[-0.025em] text-teks sm:text-[2.125rem]">
+      {% translate "Tujuh kelompok pekerjaan dokumen" %}
+    </h2>
+    <p class="mt-3 text-pretty text-[0.9375rem] leading-relaxed text-teks-redup">
+      {% translate "Setiap alat dirancang untuk satu pekerjaan yang jelas. Pilih kategori untuk melihat seluruh alat di dalamnya." %}
+    </p>
+  </div>
+
+  <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for kategori in kategori_ringkas %}
+      <a href="{% url 'alat_pdf:katalog' %}?kategori={{ kategori.kode }}"
+         class="kartu kartu-interaktif group flex flex-col p-5">
+        <div class="flex items-start justify-between gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-xl border border-garis bg-permukaan-redup text-aksen-kuat transition-colors group-hover:bg-aksen-lembut">
+            <i data-lucide="{{ kategori.ikon }}" class="h-5 w-5"></i>
+          </span>
+          <span class="lencana status-menunggu">{{ kategori.jumlah }} {% translate "alat" %}</span>
+        </div>
+        <h3 class="mt-4 text-[0.9375rem] font-semibold text-teks">{{ kategori.nama }}</h3>
+        <p class="mt-1.5 flex-1 text-[0.8125rem] leading-relaxed text-teks-redup">{{ kategori.ringkasan }}</p>
+        <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-aksen-kuat">
+          {% translate "Lihat alat" %}
+          <i data-lucide="arrow-right" class="h-3 w-3 transition-transform group-hover:translate-x-0.5"></i>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="unggulan" class="border-y border-garis bg-permukaan py-16 sm:py-20">
+  <div class="mx-auto max-w-layar px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.1em] text-aksen-kuat">{% translate "Paling sering dipakai" %}</p>
+        <h2 class="mt-2.5 text-balance text-[1.875rem] font-bold tracking-[-0.025em] text-teks sm:text-[2.125rem]">
+          {% translate "Alat unggulan" %}
+        </h2>
+        <p class="mt-3 text-[0.9375rem] leading-relaxed text-teks-redup">
+          {% translate "Pekerjaan yang paling sering dibutuhkan, siap dipakai dalam dua langkah." %}
+        </p>
+      </div>
+      <a href="{% url 'alat_pdf:katalog' %}" class="tombol tombol-kedua shrink-0">
+        {% translate "Semua alat" %}
+        <i data-lucide="arrow-right" class="h-4 w-4"></i>
+      </a>
+    </div>
+
+    <div class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {% for alat in alat_unggulan %}
+        <a href="{% url 'alat_pdf:detail' alat.kode %}" class="kartu kartu-interaktif group flex flex-col p-4">
+          <span class="grid h-9 w-9 place-items-center rounded-lg bg-aksen-lembut text-aksen-kuat">
+            <i data-lucide="{{ alat.ikon }}" class="h-[18px] w-[18px]"></i>
+          </span>
+          <h3 class="mt-3.5 text-[0.875rem] font-semibold leading-snug text-teks">{{ alat.nama }}</h3>
+          <p class="mt-1.5 flex-1 text-xs leading-relaxed text-teks-redup">{{ alat.ringkasan }}</p>
+          <span class="mt-3 flex items-center gap-1 text-[0.6875rem] font-semibold text-teks-lemah transition-colors group-hover:text-aksen-kuat">
+            {{ alat.kategori_nama }}
+            <i data-lucide="chevron-right" class="h-3 w-3"></i>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="cara-kerja" class="mx-auto max-w-layar px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+  <div class="mx-auto max-w-2xl text-center">
+    <p class="text-xs font-semibold uppercase tracking-[0.1em] text-aksen-kuat">{% translate "Cara kerja" %}</p>
+    <h2 class="mt-2.5 text-balance text-[1.875rem] font-bold tracking-[-0.025em] text-teks sm:text-[2.125rem]">
+      {% translate "Tiga langkah, tanpa kurva belajar" %}
+    </h2>
+  </div>
+
+  <div class="mt-12 grid gap-6 md:grid-cols-3">
+    <div class="relative">
+      <span class="grid h-11 w-11 place-items-center rounded-xl gradien-merek text-sm font-bold text-white shadow-naik">1</span>
+      <h3 class="mt-4 text-[0.9375rem] font-semibold text-teks">{% translate "Pilih alat" %}</h3>
+      <p class="mt-1.5 text-[0.8125rem] leading-relaxed text-teks-redup">
+        {% translate "Telusuri katalog berdasarkan kategori atau cari langsung nama alat yang Anda butuhkan." %}
+      </p>
+    </div>
+    <div class="relative">
+      <span class="grid h-11 w-11 place-items-center rounded-xl gradien-merek text-sm font-bold text-white shadow-naik">2</span>
+      <h3 class="mt-4 text-[0.9375rem] font-semibold text-teks">{% translate "Unggah dan atur" %}</h3>
+      <p class="mt-1.5 text-[0.8125rem] leading-relaxed text-teks-redup">
+        {% translate "Lepas berkas ke area unggah, lalu sesuaikan parameter yang ditampilkan formulir alat." %}
+      </p>
+    </div>
+    <div class="relative">
+      <span class="grid h-11 w-11 place-items-center rounded-xl gradien-merek text-sm font-bold text-white shadow-naik">3</span>
+      <h3 class="mt-4 text-[0.9375rem] font-semibold text-teks">{% translate "Unduh hasil" %}</h3>
+      <p class="mt-1.5 text-[0.8125rem] leading-relaxed text-teks-redup">
+        {% translate "Pantau kemajuan secara langsung, lalu unduh berkas hasil sebelum masa simpan berakhir." %}
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="privasi" class="border-y border-garis bg-permukaan py-16 sm:py-20">
+  <div class="mx-auto max-w-layar px-4 sm:px-6 lg:px-8">
+    <div class="grid items-start gap-12 lg:grid-cols-2">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.1em] text-aksen-kuat">{% translate "Kendali atas berkas Anda" %}</p>
+        <h2 class="mt-2.5 text-balance text-[1.875rem] font-bold tracking-[-0.025em] text-teks sm:text-[2.125rem]">
+          {% translate "Berkas Anda tidak menjadi komoditas" %}
+        </h2>
+        <p class="mt-3 text-pretty text-[0.9375rem] leading-relaxed text-teks-redup">
+          {% translate "Dokuvia tidak menjual, membagikan, atau memakai isi dokumen Anda untuk keperluan lain. Setiap berkas hanya dapat diakses oleh pemilik pekerjaan, dan hasil pemrosesan dihapus otomatis setelah masa simpan berakhir." %}
+        </p>
+        <a href="{% url 'privasi' %}" class="tombol tombol-kedua mt-6">
+          <i data-lucide="file-shield" class="h-4 w-4"></i>
+          {% translate "Baca kebijakan privasi" %}
+        </a>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="kartu p-4">
+          <i data-lucide="key-round" class="h-5 w-5 text-aksen-kuat"></i>
+          <h3 class="mt-3 text-[0.8125rem] font-semibold text-teks">{% translate "Kepemilikan ketat" %}</h3>
+          <p class="mt-1 text-xs leading-relaxed text-teks-redup">{% translate "Setiap permintaan berkas memeriksa pemilik pekerjaan sebelum berkas dikirim." %}</p>
+        </div>
+        <div class="kartu p-4">
+          <i data-lucide="timer-off" class="h-5 w-5 text-aksen-kuat"></i>
+          <h3 class="mt-3 text-[0.8125rem] font-semibold text-teks">{% translate "Hapus otomatis" %}</h3>
+          <p class="mt-1 text-xs leading-relaxed text-teks-redup">{% blocktranslate with menit=MASA_SIMPAN_MENIT %}Hasil tamu dihapus {{ menit }} menit setelah selesai diproses.{% endblocktranslate %}</p>
+        </div>
+        <div class="kartu p-4">
+          <i data-lucide="scan-line" class="h-5 w-5 text-aksen-kuat"></i>
+          <h3 class="mt-3 text-[0.8125rem] font-semibold text-teks">{% translate "Validasi isi berkas" %}</h3>
+          <p class="mt-1 text-xs leading-relaxed text-teks-redup">{% translate "Tipe berkas diperiksa dari tanda tangan binernya, bukan sekadar ekstensi nama." %}</p>
+        </div>
+        <div class="kartu p-4">
+          <i data-lucide="eye-off" class="h-5 w-5 text-aksen-kuat"></i>
+          <h3 class="mt-3 text-[0.8125rem] font-semibold text-teks">{% translate "Sandi tidak dicatat" %}</h3>
+          <p class="mt-1 text-xs leading-relaxed text-teks-redup">{% translate "Sandi dokumen tidak pernah masuk ke log aplikasi maupun pesan galat." %}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-layar px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+  <div class="relative overflow-hidden rounded-3xl gradien-merek px-6 py-12 text-center shadow-naik sm:px-12 sm:py-16">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.22),transparent_60%)]" aria-hidden="true"></div>
+    <div class="relative">
+      <h2 class="text-balance text-[1.75rem] font-bold tracking-[-0.025em] text-white sm:text-[2.25rem]">
+        {% translate "Siap merapikan dokumen Anda?" %}
+      </h2>
+      <p class="mx-auto mt-3 max-w-xl text-pretty text-[0.9375rem] leading-relaxed text-[rgb(255_255_255/0.85)]">
+        {% translate "Mulai dari satu berkas. Tidak perlu memasang aplikasi, tidak perlu membuat akun untuk mencoba." %}
+      </p>
+      <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="{% url 'alat_pdf:katalog' %}"
+           class="tombol tombol-besar !bg-white !text-[#1d4ed8] hover:!bg-[rgb(255_255_255/0.92)]">
+          <i data-lucide="layout-grid" class="h-[18px] w-[18px]"></i>
+          {% translate "Jelajahi katalog alat" %}
+        </a>
+        <a href="{% url 'tentang' %}"
+           class="tombol tombol-besar !border-[rgb(255_255_255/0.35)] !bg-[rgb(255_255_255/0.10)] !text-white hover:!bg-[rgb(255_255_255/0.18)]">
+          {% translate "Kenali Dokuvia" %}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

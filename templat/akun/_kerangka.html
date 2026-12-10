@@ -1,0 +1,71 @@
+{% extends "asas.html" %}
+{% load i18n static %}
+
+{% comment %}
+Kerangka halaman autentikasi.
+
+Menampilkan formulir pada kolom kiri dan panel merek pada kolom kanan.
+Templat turunan mengisi blok isi_akun.
+{% endcomment %}
+
+{% block isi %}
+<div class="grid min-h-[calc(100dvh-4rem)] lg:grid-cols-2">
+
+  <div class="flex items-center justify-center px-4 py-10 sm:px-8 sm:py-14">
+    <div class="w-full max-w-[26rem] animate-masuk-atas">
+      {% block isi_akun %}{% endblock %}
+    </div>
+  </div>
+
+  <aside class="relative hidden overflow-hidden gradien-merek lg:block" aria-hidden="true">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgb(255_255_255/0.20),transparent_55%)]"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgb(15_23_42/0.35),transparent_60%)]"></div>
+
+    <div class="relative flex h-full flex-col justify-between p-12 xl:p-16">
+      <div class="flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-[0.625rem] bg-white shadow-halus">
+          <img src="{% static 'gambar/logo-dokuvia.svg' %}" alt="" width="26" height="26" class="h-[26px] w-[26px]">
+        </span>
+        <span class="text-[1.0625rem] font-bold tracking-[-0.02em] text-white">{{ NAMA_APLIKASI }}</span>
+      </div>
+
+      <div>
+        <p class="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[rgb(255_255_255/0.65)]">{{ TAGLINE_APLIKASI }}</p>
+        <h2 class="mt-4 max-w-md text-balance text-[2rem] font-bold leading-[1.15] tracking-[-0.03em] text-white">
+          {% translate "Semua dokumen Anda, tertata dalam satu ruang kerja." %}
+        </h2>
+        <p class="mt-4 max-w-md text-pretty text-[0.9375rem] leading-relaxed text-[rgb(255_255_255/0.78)]">
+          {% translate "Simpan hasil pemrosesan, lanjutkan pekerjaan kapan saja, dan akses kembali dokumen penting Anda tanpa mencari ulang." %}
+        </p>
+
+        <ul class="mt-8 space-y-3">
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[rgb(255_255_255/0.18)]">
+              <i data-lucide="check" class="h-3 w-3 text-white"></i>
+            </span>
+            <span class="text-[0.8125rem] leading-relaxed text-[rgb(255_255_255/0.85)]">{% blocktranslate with jumlah=jumlah_alat_global|default:82 %}{{ jumlah }} alat PDF siap pakai{% endblocktranslate %}</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[rgb(255_255_255/0.18)]">
+              <i data-lucide="check" class="h-3 w-3 text-white"></i>
+            </span>
+            <span class="text-[0.8125rem] leading-relaxed text-[rgb(255_255_255/0.85)]">{% translate "Riwayat pemrosesan yang dapat ditelusuri" %}</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[rgb(255_255_255/0.18)]">
+              <i data-lucide="check" class="h-3 w-3 text-white"></i>
+            </span>
+            <span class="text-[0.8125rem] leading-relaxed text-[rgb(255_255_255/0.85)]">{% translate "Kendali penuh atas masa simpan berkas" %}</span>
+          </li>
+        </ul>
+      </div>
+
+      <p class="text-xs text-[rgb(255_255_255/0.6)]">
+        &copy; {{ TAHUN_SEKARANG }} {{ PEMILIK_HAK_CIPTA }} &middot; {{ LISENSI_APLIKASI }}
+      </p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block kaki %}{% endblock %}

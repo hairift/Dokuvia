@@ -1,0 +1,102 @@
+{% extends "akun/_pengaturan.html" %}
+{% load i18n %}
+
+{% block isi_pengaturan %}
+
+<section class="kartu overflow-hidden">
+  <div class="border-b border-garis p-5">
+    <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Sesi aktif" %}</h2>
+    <p class="mt-1 text-xs leading-relaxed text-teks-redup">
+      {% translate "Perangkat yang saat ini masuk ke akun Anda. Cabut sesi yang tidak Anda kenali." %}
+    </p>
+  </div>
+
+  <ul class="divide-y divide-[var(--garis)]">
+    {% for sesi in daftar_sesi %}
+      <li class="flex flex-wrap items-center gap-3 p-4 sm:p-5">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-permukaan-redup text-teks-redup">
+          <i data-lucide="{% if 'Android' in sesi.perangkat or 'iOS' in sesi.perangkat %}smartphone{% else %}monitor{% endif %}" class="h-4 w-4"></i>
+        </span>
+
+        <div class="min-w-0 flex-1">
+          <p class="flex flex-wrap items-center gap-2 text-[0.8125rem] font-semibold text-teks">
+            <span class="truncate">{{ sesi.perangkat|default:"Perangkat tidak dikenal" }}</span>
+            {% if sesi.kunci_sesi == kunci_sesi_ini %}
+              <span class="lencana status-selesai"><i data-lucide="circle-dot" class="h-3 w-3"></i>{% translate "Sesi ini" %}</span>
+            {% endif %}
+          </p>
+          <p class="mt-0.5 text-xs text-teks-redup">
+            {{ sesi.alamat_ip|default:"Alamat IP tidak tercatat" }}
+            &middot; {% translate "aktif" %} {{ sesi.terakhir_aktif|waktu_relatif }}
+          </p>
+        </div>
+
+        <form method="post" action="{% url 'akun:cabut_sesi' sesi.pk %}" class="shrink-0">
+          {% csrf_token %}
+          <button type="submit" class="tombol tombol-kedua tombol-kecil">
+            {% translate "Cabut" %}
+          </button>
+        </form>
+      </li>
+    {% empty %}
+      <li class="px-5 py-10 text-center text-[0.8125rem] text-teks-redup">
+        {% translate "Belum ada sesi tercatat." %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="kartu mt-5 p-5">
+  <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Status surel" %}</h2>
+
+  <div class="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-garis bg-permukaan-redup px-4 py-3">
+    <span class="grid h-8 w-8 place-items-center rounded-lg bg-permukaan text-teks-redup">
+      <i data-lucide="{% if mode_surel == 'smtp' %}mail-check{% elif mode_surel == 'konsol' %}terminal{% else %}mail-x{% endif %}" class="h-4 w-4"></i>
+    </span>
+    <div class="min-w-0 flex-1">
+      <p class="text-[0.8125rem] font-medium text-teks">
+        {% if mode_surel == 'smtp' %}
+          {% translate "Server surel sudah dikonfigurasi" %}
+        {% elif mode_surel == 'konsol' %}
+          {% translate "Mode pengembangan: surel dicetak ke konsol" %}
+        {% else %}
+          {% translate "Server surel belum dikonfigurasi" %}
+        {% endif %}
+      </p>
+      <p class="mt-0.5 text-xs text-teks-redup">
+        {% if mode_surel == 'smtp' %}
+          {% translate "Tautan atur ulang sandi dan verifikasi dikirim melalui SMTP." %}
+        {% elif mode_surel == 'konsol' %}
+          {% translate "Tautan tidak dikirim ke kotak masuk. Periksa konsol server atau halaman atur ulang sandi." %}
+        {% else %}
+          {% translate "Atur variabel DJANGO_EMAIL_HOST dan kredensial SMTP agar surel dapat dikirim." %}
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  {% if not user.surel_terverifikasi %}
+    <form method="post" action="{% url 'akun:kirim_ulang_verifikasi' %}" class="mt-4">
+      {% csrf_token %}
+      <button type="submit" class="tombol tombol-kedua">
+        <i data-lucide="send" class="h-4 w-4"></i>{% translate "Kirim ulang verifikasi surel" %}
+      </button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="kartu mt-5 p-5">
+  <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Catatan keamanan akun" %}</h2>
+  <dl class="mt-4 grid gap-3 text-[0.8125rem] sm:grid-cols-2">
+    <div class="rounded-xl border border-garis px-3.5 py-3">
+      <dt class="text-xs text-teks-redup">{% translate "Terakhir masuk" %}</dt>
+      <dd class="mt-0.5 font-medium text-teks">{{ user.terakhir_masuk|waktu_indonesia }}</dd>
+    </div>
+    <div class="rounded-xl border border-garis px-3.5 py-3">
+      <dt class="text-xs text-teks-redup">{% translate "Tanggal bergabung" %}</dt>
+      <dd class="mt-0.5 font-medium text-teks">{{ user.tanggal_gabung|tanggal_indonesia }}</dd>
+    </div>
+  </dl>
+</section>
+
+{% endblock %}

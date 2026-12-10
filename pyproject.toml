@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dokuvia"
+version = "1.0.0"
+description = "Ruang kerja dokumen terpadu. Every Document. One Workspace."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Muhammad Arif Triyana" }]
+keywords = ["pdf", "dokumen", "django", "ocr", "konversi", "open-source"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Natural Language :: Indonesian",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business",
+    "Topic :: Text Processing",
+]
+
+# ---------------------------------------------------------------------------
+# Alat pengembangan
+# ---------------------------------------------------------------------------
+
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [
+    ".venv",
+    "node_modules",
+    "migrasi",
+    "pdf-folio-main",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # bugbear
+    "C4",  # comprehensions
+    "SIM", # simplify
+    "DJ",  # django
+]
+
+ignore = [
+    "E501",  # panjang baris diatur oleh formatter
+    "B008",  # nilai bawaan berupa pemanggilan lazim dipakai pada Django
+]
+
+[tool.ruff.lint.per-file-ignores]
+"konfigurasi/pengaturan/*.py" = ["F403", "F405"]
+"**/migrasi/*.py" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# ---------------------------------------------------------------------------
+# Pengujian
+# ---------------------------------------------------------------------------
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "konfigurasi.pengaturan.pengujian"
+python_files = ["uji_*.py"]
+testpaths = ["pengujian"]
+addopts = "-ra"

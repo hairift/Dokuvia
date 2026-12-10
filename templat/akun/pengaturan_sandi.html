@@ -1,0 +1,69 @@
+{% extends "akun/_pengaturan.html" %}
+{% load i18n %}
+
+{% block isi_pengaturan %}
+
+<form method="post" class="space-y-6" novalidate>
+  {% csrf_token %}
+
+  <section class="kartu p-5">
+    <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Ubah sandi" %}</h2>
+    <p class="mt-1 text-xs leading-relaxed text-teks-redup">
+      {% translate "Gunakan sandi yang panjang dan unik. Jangan memakai sandi yang sama dengan layanan lain." %}
+    </p>
+
+    <div class="mt-4 max-w-md space-y-4">
+      <div>
+        <label for="id_sandi_lama" class="label-isian">{{ formulir.sandi_lama.label }}</label>
+        <div class="relative">
+          {{ formulir.sandi_lama }}
+          <button type="button" data-lihat-sandi="id_sandi_lama"
+                  class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-teks-lemah transition-colors hover:bg-permukaan-redup hover:text-teks"
+                  aria-label="{% translate 'Tampilkan sandi' %}"></button>
+        </div>
+        {% if formulir.sandi_lama.errors %}<p class="galat-isian">{{ formulir.sandi_lama.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label for="id_sandi_baru" class="label-isian">{{ formulir.sandi_baru.label }}</label>
+        <div class="relative">
+          {{ formulir.sandi_baru }}
+          <button type="button" data-lihat-sandi="id_sandi_baru"
+                  class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-teks-lemah transition-colors hover:bg-permukaan-redup hover:text-teks"
+                  aria-label="{% translate 'Tampilkan sandi' %}"></button>
+        </div>
+        {% if formulir.sandi_baru.errors %}
+          <p class="galat-isian">{{ formulir.sandi_baru.errors.0 }}</p>
+        {% else %}
+          <p class="bantuan-isian">{% translate "Minimal 10 karakter, mengandung huruf dan angka." %}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label for="id_sandi_ulang" class="label-isian">{{ formulir.sandi_ulang.label }}</label>
+        <div class="relative">
+          {{ formulir.sandi_ulang }}
+          <button type="button" data-lihat-sandi="id_sandi_ulang"
+                  class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-teks-lemah transition-colors hover:bg-permukaan-redup hover:text-teks"
+                  aria-label="{% translate 'Tampilkan sandi' %}"></button>
+        </div>
+        {% if formulir.sandi_ulang.errors %}<p class="galat-isian">{{ formulir.sandi_ulang.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="rounded-xl border border-garis bg-permukaan-redup px-4 py-3.5">
+    <p class="flex items-start gap-2 text-xs leading-relaxed text-teks-redup">
+      <i data-lucide="info" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+      {% translate "Setelah sandi diubah, sesi Anda saat ini tetap aktif. Sesi lain akan tetap berjalan sampai Anda mencabutnya dari halaman Keamanan." %}
+    </p>
+  </div>
+
+  <div class="flex justify-end">
+    <button type="submit" class="tombol tombol-utama">
+      <i data-lucide="key-round" class="h-4 w-4"></i>{% translate "Perbarui sandi" %}
+    </button>
+  </div>
+</form>
+
+{% endblock %}

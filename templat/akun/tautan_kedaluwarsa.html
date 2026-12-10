@@ -1,0 +1,30 @@
+{% extends "akun/_kerangka.html" %}
+{% load i18n static %}
+
+{% block isi_akun %}
+
+<div class="lg:hidden">
+  <a href="{% url 'inti:beranda' %}" class="inline-flex items-center gap-2" aria-label="{{ NAMA_APLIKASI }}">
+    <img src="{% static 'gambar/logo-dokuvia.svg' %}" alt="" width="30" height="30" class="h-[30px] w-[30px]">
+    <span class="text-[0.9375rem] font-bold tracking-[-0.02em] text-teks">{{ NAMA_APLIKASI }}</span>
+  </a>
+</div>
+
+<span class="mt-8 grid h-12 w-12 place-items-center rounded-xl bg-[var(--peringatan-lembut)] text-[var(--peringatan)] lg:mt-0">
+  <i data-lucide="link-2-off" class="h-6 w-6"></i>
+</span>
+
+<h1 class="mt-5 text-[1.5rem] font-bold tracking-[-0.025em] text-teks">{{ judul_halaman }}</h1>
+<p class="mt-2.5 text-[0.875rem] leading-relaxed text-teks-redup">{{ pesan }}</p>
+
+<div class="mt-7 flex flex-col gap-2.5">
+  <a href="{% url 'akun:lupa_sandi' %}" class="tombol tombol-utama w-full !py-2.5">
+    <i data-lucide="send" class="h-4 w-4"></i>
+    {% translate "Minta tautan baru" %}
+  </a>
+  <a href="{% url 'akun:masuk' %}" class="tombol tombol-kedua w-full !py-2.5">
+    {% translate "Kembali ke halaman masuk" %}
+  </a>
+</div>
+
+{% endblock %}

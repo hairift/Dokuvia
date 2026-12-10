@@ -1,0 +1,179 @@
+# ---------------------------------------------------------------------------
+# Dokuvia - Every Document. One Workspace.
+# Tumpukan layanan: PostgreSQL, Redis, aplikasi web, pekerja Celery, Nginx.
+#
+# Pemakaian:
+#   cp .env.example .env
+#   docker compose up --build -d
+# ---------------------------------------------------------------------------
+
+services:
+  # -------------------------------------------------------------------------
+  # Basis data
+  # -------------------------------------------------------------------------
+  basis_data:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dokuvia}
+      POSTGRES_USER: ${POSTGRES_USER:-dokuvia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Sandi basis data wajib diisi}
+    volumes:
+      - data_basis:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dokuvia} -d ${POSTGRES_DB:-dokuvia}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - jaringan_dokuvia
+
+  # -------------------------------------------------------------------------
+  # Antrean dan cache
+  # -------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - data_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - jaringan_dokuvia
+
+  # -------------------------------------------------------------------------
+  # Aplikasi web
+  # -------------------------------------------------------------------------
+  aplikasi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DJANGO_SETTINGS_MODULE: konfigurasi.pengaturan.produksi
+      DOKUVIA_MODE_ANTREAN: seleri
+      # Nginx pada berkas ini hanya melayani HTTP tanpa TLS, sehingga
+      # pengalihan paksa ke HTTPS dimatikan agar tidak terjadi pengalihan
+      # berulang. Untuk penyebaran nyata, pakai deployment/nginx-dokuvia-tls.conf
+      # lalu hapus baris di bawah ini.
+      DOKUVIA_PAKSA_HTTPS: "false"
+      POSTGRES_HOST: basis_data
+      DOKUVIA_REDIS_URL: redis://redis:6379/0
+      DOKUVIA_CELERY_BROKER: redis://redis:6379/1
+      DOKUVIA_CELERY_BACKEND: redis://redis:6379/2
+      DOKUVIA_GUNAKAN_REDIS_CACHE: "true"
+      DOKUVIA_MEDIA_ROOT: /app/media
+    volumes:
+      - media_dokuvia:/app/media
+      - log_dokuvia:/var/log/dokuvia
+    depends_on:
+      basis_data:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - jaringan_dokuvia
+
+  # -------------------------------------------------------------------------
+  # Pekerja Celery
+  # -------------------------------------------------------------------------
+  pekerja:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command:
+      - celery
+      - -A
+      - konfigurasi
+      - worker
+      - --loglevel=info
+      - --concurrency=2
+    env_file:
+      - .env
+    environment:
+      DJANGO_SETTINGS_MODULE: konfigurasi.pengaturan.produksi
+      DOKUVIA_MODE_ANTREAN: seleri
+      POSTGRES_HOST: basis_data
+      DOKUVIA_REDIS_URL: redis://redis:6379/0
+      DOKUVIA_CELERY_BROKER: redis://redis:6379/1
+      DOKUVIA_CELERY_BACKEND: redis://redis:6379/2
+      DOKUVIA_MEDIA_ROOT: /app/media
+    volumes:
+      - media_dokuvia:/app/media
+      - log_dokuvia:/var/log/dokuvia
+    depends_on:
+      basis_data:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - jaringan_dokuvia
+
+  # -------------------------------------------------------------------------
+  # Penjadwal tugas berkala
+  # -------------------------------------------------------------------------
+  penjadwal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command:
+      - celery
+      - -A
+      - konfigurasi
+      - beat
+      - --loglevel=info
+    env_file:
+      - .env
+    environment:
+      DJANGO_SETTINGS_MODULE: konfigurasi.pengaturan.produksi
+      DOKUVIA_MODE_ANTREAN: seleri
+      POSTGRES_HOST: basis_data
+      DOKUVIA_REDIS_URL: redis://redis:6379/0
+      DOKUVIA_CELERY_BROKER: redis://redis:6379/1
+      DOKUVIA_CELERY_BACKEND: redis://redis:6379/2
+      DOKUVIA_MEDIA_ROOT: /app/media
+    volumes:
+      - media_dokuvia:/app/media
+      - log_dokuvia:/var/log/dokuvia
+    depends_on:
+      basis_data:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - jaringan_dokuvia
+
+  # -------------------------------------------------------------------------
+  # Proksi terbalik
+  # -------------------------------------------------------------------------
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./deployment/nginx-dokuvia.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deployment/proksi-umum.conf:/etc/nginx/conf.d/proksi-umum.conf:ro
+      - media_dokuvia:/var/www/media:ro
+    depends_on:
+      - aplikasi
+    networks:
+      - jaringan_dokuvia
+
+volumes:
+  data_basis:
+  data_redis:
+  media_dokuvia:
+  log_dokuvia:
+
+networks:
+  jaringan_dokuvia:
+    driver: bridge

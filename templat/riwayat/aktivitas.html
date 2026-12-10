@@ -1,0 +1,95 @@
+{% extends "asas.html" %}
+{% load i18n %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.1em] text-aksen-kuat">{% translate "Riwayat" %}</p>
+      <h1 class="mt-2 text-[1.625rem] font-bold tracking-[-0.025em] text-teks sm:text-[1.875rem]">
+        {% translate "Jejak aktivitas" %}
+      </h1>
+      <p class="mt-1.5 text-[0.875rem] text-teks-redup">
+        {% translate "Catatan tindakan penting pada akun Anda, tanpa menyimpan isi dokumen." %}
+      </p>
+    </div>
+    <a href="{% url 'riwayat:daftar' %}" class="tombol tombol-kedua">
+      <i data-lucide="file-clock" class="h-4 w-4"></i>{% translate "Riwayat pemrosesan" %}
+    </a>
+  </div>
+
+  <div class="mt-6 flex flex-wrap items-center gap-1.5">
+    <a href="{% url 'riwayat:aktivitas' %}" class="tab {% if not jenis_aktif %}tab-aktif{% endif %}">
+      {% translate "Semua" %}
+    </a>
+    {% for nilai, label in jenis_pilihan %}
+      <a href="?jenis={{ nilai }}" class="tab {% if jenis_aktif == nilai %}tab-aktif{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  {% if aktivitas %}
+    <ol class="mt-6 space-y-0">
+      {% for butir in aktivitas %}
+        <li class="relative flex gap-4 pb-6 last:pb-0">
+          <div class="relative flex flex-col items-center">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-garis bg-permukaan text-teks-redup">
+              <i data-lucide="{% if butir.jenis == 'masuk' %}log-in{% elif butir.jenis == 'keluar' %}log-out{% elif butir.jenis == 'unduh' %}download{% elif butir.jenis == 'hapus' %}trash-2{% elif butir.jenis == 'keamanan' %}shield-alert{% elif butir.jenis == 'pengaturan' %}settings{% elif butir.jenis == 'unggah' %}upload{% else %}file-cog{% endif %}" class="h-3.5 w-3.5"></i>
+            </span>
+            {% if not forloop.last %}
+              <span class="mt-1 w-px flex-1 bg-[var(--garis)]"></span>
+            {% endif %}
+          </div>
+
+          <div class="min-w-0 flex-1 pt-0.5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <p class="text-[0.8125rem] font-medium text-teks">
+                {{ butir.keterangan|default:butir.get_jenis_display }}
+              </p>
+              <time class="text-[0.6875rem] text-teks-lemah" datetime="{{ butir.dibuat_pada|date:'c' }}">
+                {{ butir.dibuat_pada|waktu_indonesia }}
+              </time>
+            </div>
+            <p class="mt-0.5 flex flex-wrap items-center gap-2 text-[0.6875rem] text-teks-redup">
+              <span class="lencana status-menunggu">{{ butir.get_jenis_display }}</span>
+              {% if butir.nama_alat %}<span>{{ butir.nama_alat }}</span>{% endif %}
+              {% if butir.pekerjaan %}
+                <a href="{% url 'pemrosesan:status' butir.pekerjaan.id %}" class="tautan">{% translate "Lihat pekerjaan" %}</a>
+              {% endif %}
+            </p>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+
+    {% if halaman_obj.paginator.num_pages > 1 %}
+      <nav class="mt-6 flex items-center justify-between gap-3" aria-label="{% translate 'Navigasi halaman' %}">
+        <p class="text-xs text-teks-redup">
+          {% blocktranslate with awal=halaman_obj.start_index akhir=halaman_obj.end_index total=halaman_obj.paginator.count %}Menampilkan {{ awal }} sampai {{ akhir }} dari {{ total }} aktivitas{% endblocktranslate %}
+        </p>
+        <div class="flex items-center gap-1.5">
+          {% if halaman_obj.has_previous %}
+            <a href="?halaman={{ halaman_obj.previous_page_number }}{% if jenis_aktif %}&amp;jenis={{ jenis_aktif }}{% endif %}"
+               class="tombol tombol-kedua tombol-kecil">{% translate "Sebelumnya" %}</a>
+          {% endif %}
+          <span class="px-2 text-xs font-semibold tabular-nums text-teks">{{ halaman_obj.number }} / {{ halaman_obj.paginator.num_pages }}</span>
+          {% if halaman_obj.has_next %}
+            <a href="?halaman={{ halaman_obj.next_page_number }}{% if jenis_aktif %}&amp;jenis={{ jenis_aktif }}{% endif %}"
+               class="tombol tombol-kedua tombol-kecil">{% translate "Berikutnya" %}</a>
+          {% endif %}
+        </div>
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="kartu mt-6 px-6 py-16 text-center">
+      <span class="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-permukaan-redup text-teks-lemah">
+        <i data-lucide="activity" class="h-6 w-6"></i>
+      </span>
+      <h2 class="mt-4 text-[0.9375rem] font-semibold text-teks">{% translate "Belum ada aktivitas" %}</h2>
+      <p class="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-teks-redup">
+        {% translate "Tindakan seperti masuk, mengunduh hasil, dan mengubah pengaturan akan muncul di sini." %}
+      </p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

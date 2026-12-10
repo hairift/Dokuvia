@@ -1,0 +1,179 @@
+{% extends "asas.html" %}
+{% load i18n static %}
+
+{% block isi %}
+<div class="mx-auto max-w-[92rem] px-4 py-6 sm:px-6 lg:px-8">
+
+  <nav class="flex flex-wrap items-center gap-1.5 text-xs text-teks-redup" aria-label="{% translate 'Remah roti' %}">
+    <a href="{% url 'dasbor:beranda' %}" class="tautan-tenang">{% translate "Dasbor" %}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <a href="{% url 'pemrosesan:status' pekerjaan.id %}" class="tautan-tenang">{{ pekerjaan.nama_alat }}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <span class="font-medium text-teks">{% translate "Penyunting" %}</span>
+  </nav>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-aksen-lembut text-aksen-kuat">
+        <i data-lucide="pen-tool" class="h-5 w-5"></i>
+      </span>
+      <div class="min-w-0">
+        <h1 class="truncate text-[1.125rem] font-bold tracking-[-0.02em] text-teks">{{ berkas.nama_asli }}</h1>
+        <p class="mt-0.5 text-xs text-teks-redup">
+          {{ jumlah_halaman }} {% translate "halaman" %} &middot;
+          {{ lebar_poin|floatformat:0 }} x {{ tinggi_poin|floatformat:0 }} pt
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="{% url 'pembaca:baca' berkas.id %}" class="tombol tombol-kedua tombol-kecil">
+        <i data-lucide="book-open" class="h-3.5 w-3.5"></i>{% translate "Baca" %}
+      </a>
+      <button type="button" id="tombol-terapkan" class="tombol tombol-utama tombol-kecil" disabled>
+        <i data-lucide="check-check" class="h-3.5 w-3.5"></i>
+        <span id="teks-terapkan">{% translate "Terapkan suntingan" %}</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="editor"
+       class="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]"
+       data-id-berkas="{{ berkas.id }}"
+       data-dasar="{% url 'pembaca:baca' berkas.id %}"
+       data-terapkan="{% url 'penyunting:terapkan' berkas.id %}"
+       data-jumlah-halaman="{{ jumlah_halaman }}"
+       data-lebar-poin="{{ lebar_poin }}"
+       data-tinggi-poin="{{ tinggi_poin }}"
+       data-tautan-kembali="{% url 'pemrosesan:status' pekerjaan.id %}">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+    <div>
+      <div class="kartu flex flex-wrap items-center gap-2 p-2.5">
+        <div class="flex items-center gap-0.5" role="group" aria-label="{% translate 'Alat sunting' %}">
+          <button type="button" data-alat="pilih" class="tombol tombol-halus !h-8 !w-8 !p-0" title="{% translate 'Pilih dan geser' %}" aria-label="{% translate 'Pilih dan geser' %}">
+            <i data-lucide="mouse-pointer-2" class="h-4 w-4"></i>
+          </button>
+          <button type="button" data-alat="teks" class="tombol tombol-halus !h-8 !w-8 !p-0" title="{% translate 'Teks' %}" aria-label="{% translate 'Teks' %}">
+            <i data-lucide="type" class="h-4 w-4"></i>
+          </button>
+          <button type="button" data-alat="catatan" class="tombol tombol-halus !h-8 !w-8 !p-0" title="{% translate 'Catatan' %}" aria-label="{% translate 'Catatan' %}">
+            <i data-lucide="sticky-note" class="h-4 w-4"></i>
+          </button>
+          <button type="button" data-alat="kotak" class="tombol tombol-halus !h-8 !w-8 !p-0" title="{% translate 'Kotak' %}" aria-label="{% translate 'Kotak' %}">
+            <i data-lucide="square" class="h-4 w-4"></i>
+          </button>
+          <button type="button" data-alat="elips" class="tombol tombol-halus !h-8 !w-8 !p-0" title="{% translate 'Elips' %}" aria-label="{% translate 'Elips' %}">
+            <i data-lucide="circle" class="h-4 w-4"></i>
+          </button>
+          <button type="button" data-alat="garis" class="tombol tombol-halus !h-8 !w-8 !p-0" title="{% translate 'Garis' %}" aria-label="{% translate 'Garis' %}">
+            <i data-lucide="minus" class="h-4 w-4"></i>
+          </button>
+          <button type="button" data-alat="sorot" class="tombol tombol-halus !h-8 !w-8 !p-0" title="{% translate 'Sorot' %}" aria-label="{% translate 'Sorot' %}">
+            <i data-lucide="highlighter" class="h-4 w-4"></i>
+          </button>
+          <button type="button" data-alat="coretan" class="tombol tombol-halus !h-8 !w-8 !p-0" title="{% translate 'Coretan bebas' %}" aria-label="{% translate 'Coretan bebas' %}">
+            <i data-lucide="pencil" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <div class="mx-1 hidden h-5 w-px bg-[var(--garis)] sm:block"></div>
+
+        <div class="flex items-center gap-1">
+          <button type="button" id="halaman-sebelumnya" class="tombol tombol-halus !h-8 !w-8 !p-0" aria-label="{% translate 'Halaman sebelumnya' %}">
+            <i data-lucide="chevron-left" class="h-4 w-4"></i>
+          </button>
+          <span class="text-xs font-semibold tabular-nums text-teks">
+            <span id="nomor-halaman">1</span> / {{ jumlah_halaman }}
+          </span>
+          <button type="button" id="halaman-berikutnya" class="tombol tombol-halus !h-8 !w-8 !p-0" aria-label="{% translate 'Halaman berikutnya' %}">
+            <i data-lucide="chevron-right" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <div class="ml-auto flex items-center gap-1">
+          <button type="button" id="hapus-suntingan" class="tombol tombol-halus tombol-kecil !text-bahaya hover:!bg-[var(--bahaya-lembut)]" disabled>
+            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>{% translate "Hapus" %}
+          </button>
+          <button type="button" id="bersihkan-semua" class="tombol tombol-halus tombol-kecil" disabled>
+            {% translate "Bersihkan semua" %}
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-3 overflow-auto rounded-xl border border-garis bg-[var(--permukaan-redup)] p-4 gulir-halus"
+           style="max-height: calc(100dvh - 16rem);">
+        <div id="wadah-kanvas" class="relative mx-auto shadow-naik" style="max-width: 46rem;">
+          <img id="gambar-halaman" src="{% url 'pembaca:gambar_halaman' berkas.id 1 %}?dpi=150"
+               alt="{% translate 'Halaman dokumen' %}" class="block h-auto w-full select-none rounded-sm bg-white"
+               draggable="false">
+          <div id="lapisan" class="absolute inset-0 cursor-crosshair"></div>
+        </div>
+      </div>
+
+      <p class="mt-2.5 flex items-center gap-1.5 text-[0.6875rem] text-teks-lemah">
+        <i data-lucide="info" class="h-3 w-3"></i>
+        {% translate "Suntingan digambar sebagai lapisan baru di atas dokumen asli. Isi asli tidak diubah maupun dihapus." %}
+      </p>
+    </div>
+
+    <aside class="space-y-3">
+      <div class="kartu p-4">
+        <h2 class="text-[0.8125rem] font-semibold text-teks">{% translate "Properti" %}</h2>
+
+        <div class="mt-3 space-y-3">
+          <div>
+            <label for="properti-teks" class="label-isian !text-xs">{% translate "Teks" %}</label>
+            <textarea id="properti-teks" rows="2" class="isian !text-xs" placeholder="{% translate 'Isi teks atau catatan' %}"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="properti-warna" class="label-isian !text-xs">{% translate "Warna" %}</label>
+              <input type="color" id="properti-warna" value="#111827"
+                     class="h-9 w-full cursor-pointer rounded-lg border border-[var(--garis-kuat)] bg-permukaan p-1">
+            </div>
+            <div>
+              <label for="properti-ukuran" class="label-isian !text-xs">{% translate "Ukuran font" %}</label>
+              <input type="number" id="properti-ukuran" value="14" min="6" max="96" step="1" class="isian !text-xs tabular-nums">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="properti-tebal" class="label-isian !text-xs">{% translate "Tebal garis" %}</label>
+              <input type="number" id="properti-tebal" value="2" min="0.5" max="12" step="0.5" class="isian !text-xs tabular-nums">
+            </div>
+            <div>
+              <label for="properti-opasitas" class="label-isian !text-xs">{% translate "Opasitas" %}</label>
+              <input type="number" id="properti-opasitas" value="1" min="0.05" max="1" step="0.05" class="isian !text-xs tabular-nums">
+            </div>
+          </div>
+        </div>
+
+        <p id="status-pilihan" class="mt-3 rounded-md bg-permukaan-redup px-2.5 py-1.5 text-[0.6875rem] text-teks-redup">
+          {% translate "Belum ada elemen dipilih." %}
+        </p>
+      </div>
+
+      <div class="kartu p-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[0.8125rem] font-semibold text-teks">{% translate "Daftar suntingan" %}</h2>
+          <span id="jumlah-suntingan" class="lencana status-menunggu">0</span>
+        </div>
+        <div id="daftar-suntingan" class="mt-2.5 max-h-64 space-y-1 overflow-y-auto gulir-halus">
+          <p class="text-[0.6875rem] leading-relaxed text-teks-lemah">
+            {% translate "Pilih alat lalu gambar pada halaman untuk menambahkan elemen." %}
+          </p>
+        </div>
+      </div>
+
+      <div id="pesan-editor" class="hidden rounded-xl border px-3.5 py-3 text-[0.75rem]" role="alert"></div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block skrip_tambahan %}
+<script src="{% static 'js/penyunting.js' %}" defer></script>
+{% endblock %}

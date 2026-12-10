@@ -1,0 +1,199 @@
+{% extends "asas.html" %}
+{% load i18n %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.1em] text-aksen-kuat">{% translate "Riwayat" %}</p>
+      <h1 class="mt-2 text-[1.625rem] font-bold tracking-[-0.025em] text-teks sm:text-[1.875rem]">
+        {% translate "Riwayat pemrosesan" %}
+      </h1>
+      <p class="mt-1.5 text-[0.875rem] text-teks-redup">
+        {% blocktranslate count jumlah=jumlah_hasil %}{{ jumlah }} pekerjaan tercatat{% plural %}{{ jumlah }} pekerjaan tercatat{% endblocktranslate %}
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'riwayat:aktivitas' %}" class="tombol tombol-kedua">
+        <i data-lucide="activity" class="h-4 w-4"></i>{% translate "Jejak aktivitas" %}
+      </a>
+      <a href="{% url 'alat_pdf:katalog' %}" class="tombol tombol-utama">
+        <i data-lucide="plus" class="h-4 w-4"></i>{% translate "Alat baru" %}
+      </a>
+    </div>
+  </div>
+
+  <form method="get" class="kartu mt-6 p-4">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="lg:col-span-2">
+        <label for="id_cari" class="label-isian">{% translate "Cari" %}</label>
+        <div class="relative">
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teks-lemah"></i>
+          <input type="search" id="id_cari" name="cari" value="{{ filter.cari }}"
+                 placeholder="{% translate 'Nama alat atau kode' %}" class="isian !pl-9">
+        </div>
+      </div>
+
+      <div>
+        <label for="id_status" class="label-isian">{% translate "Status" %}</label>
+        <div class="relative">
+          <select id="id_status" name="status" class="isian cursor-pointer appearance-none pr-9">
+            <option value="">{% translate "Semua status" %}</option>
+            {% for nilai, label in status_pilihan %}
+              <option value="{{ nilai }}" {% if filter.status == nilai %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teks-lemah"></i>
+        </div>
+      </div>
+
+      <div>
+        <label for="id_alat" class="label-isian">{% translate "Alat" %}</label>
+        <div class="relative">
+          <select id="id_alat" name="alat" class="isian cursor-pointer appearance-none pr-9">
+            <option value="">{% translate "Semua alat" %}</option>
+            {% for alat in alat_pilihan %}
+              <option value="{{ alat.kode }}" {% if filter.alat == alat.kode %}selected{% endif %}>{{ alat.nama }}</option>
+            {% endfor %}
+          </select>
+          <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-teks-lemah"></i>
+        </div>
+      </div>
+
+      <div class="flex items-end gap-2">
+        <button type="submit" class="tombol tombol-utama flex-1">
+          <i data-lucide="filter" class="h-4 w-4"></i>{% translate "Terapkan" %}
+        </button>
+        {% if ada_filter %}
+          <a href="{% url 'riwayat:daftar' %}" class="tombol tombol-halus" title="{% translate 'Hapus filter' %}">
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:max-w-md">
+      <div>
+        <label for="id_dari" class="label-isian">{% translate "Dari tanggal" %}</label>
+        <input type="date" id="id_dari" name="dari" value="{{ filter.dari }}" class="isian">
+      </div>
+      <div>
+        <label for="id_sampai" class="label-isian">{% translate "Sampai tanggal" %}</label>
+        <input type="date" id="id_sampai" name="sampai" value="{{ filter.sampai }}" class="isian">
+      </div>
+    </div>
+  </form>
+
+  {% if pekerjaan %}
+    <div class="kartu mt-5 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="tabel">
+          <thead>
+            <tr>
+              <th scope="col">{% translate "Alat" %}</th>
+              <th scope="col" class="hidden md:table-cell">{% translate "Berkas" %}</th>
+              <th scope="col" class="hidden sm:table-cell">{% translate "Waktu" %}</th>
+              <th scope="col">{% translate "Status" %}</th>
+              <th scope="col" class="text-right">{% translate "Aksi" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for butir in pekerjaan %}
+              <tr>
+                <td>
+                  <a href="{% url 'pemrosesan:status' butir.id %}" class="group flex items-center gap-2.5">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-permukaan-redup text-aksen-kuat">
+                      <i data-lucide="file-cog" class="h-4 w-4"></i>
+                    </span>
+                    <span class="min-w-0">
+                      <span class="block truncate text-[0.8125rem] font-medium text-teks group-hover:text-aksen-kuat">{{ butir.nama_alat }}</span>
+                      <span class="block font-mono text-[0.625rem] text-teks-lemah">{{ butir.id|potong_tengah:14 }}</span>
+                    </span>
+                  </a>
+                </td>
+                <td class="hidden md:table-cell">
+                  <span class="text-xs tabular-nums text-teks-redup">
+                    {{ butir.jumlah_halaman_keluaran|default:butir.jumlah_halaman_masukan }} {% translate "hal" %}
+                    &middot; {{ butir.ukuran_masukan|ukuran_berkas }}
+                  </span>
+                </td>
+                <td class="hidden sm:table-cell">
+                  <span class="text-xs text-teks-redup" title="{{ butir.dibuat_pada|waktu_indonesia }}">{{ butir.dibuat_pada|waktu_relatif }}</span>
+                </td>
+                <td>
+                  <span class="lencana {{ butir.status|warna_status }}">
+                    <i data-lucide="{{ butir.status|ikon_status }}" class="h-3 w-3"></i>
+                    {{ butir.get_status_display }}
+                  </span>
+                </td>
+                <td class="text-right">
+                  <div class="flex items-center justify-end gap-1">
+                    <a href="{% url 'pemrosesan:status' butir.id %}" class="tombol tombol-halus tombol-kecil">
+                      {% translate "Buka" %}
+                    </a>
+                    <form method="post" action="{% url 'pemrosesan:hapus' butir.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="berikutnya" value="{{ request.get_full_path }}">
+                      <button type="submit" class="tombol tombol-halus tombol-kecil !text-bahaya hover:!bg-[var(--bahaya-lembut)]"
+                              title="{% translate 'Hapus pekerjaan' %}">
+                        <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if halaman_obj.paginator.num_pages > 1 %}
+      <nav class="mt-6 flex items-center justify-between gap-3" aria-label="{% translate 'Navigasi halaman' %}">
+        <p class="text-xs text-teks-redup">
+          {% blocktranslate with awal=halaman_obj.start_index akhir=halaman_obj.end_index total=halaman_obj.paginator.count %}Menampilkan {{ awal }} sampai {{ akhir }} dari {{ total }} pekerjaan{% endblocktranslate %}
+        </p>
+        <div class="flex items-center gap-1.5">
+          {% if halaman_obj.has_previous %}
+            <a href="?halaman={{ halaman_obj.previous_page_number }}{% if filter.cari %}&amp;cari={{ filter.cari|urlencode }}{% endif %}{% if filter.status %}&amp;status={{ filter.status }}{% endif %}{% if filter.alat %}&amp;alat={{ filter.alat }}{% endif %}{% if filter.dari %}&amp;dari={{ filter.dari }}{% endif %}{% if filter.sampai %}&amp;sampai={{ filter.sampai }}{% endif %}"
+               class="tombol tombol-kedua tombol-kecil">
+              <i data-lucide="chevron-left" class="h-3.5 w-3.5"></i>{% translate "Sebelumnya" %}
+            </a>
+          {% endif %}
+          <span class="px-2 text-xs font-semibold tabular-nums text-teks">
+            {{ halaman_obj.number }} / {{ halaman_obj.paginator.num_pages }}
+          </span>
+          {% if halaman_obj.has_next %}
+            <a href="?halaman={{ halaman_obj.next_page_number }}{% if filter.cari %}&amp;cari={{ filter.cari|urlencode }}{% endif %}{% if filter.status %}&amp;status={{ filter.status }}{% endif %}{% if filter.alat %}&amp;alat={{ filter.alat }}{% endif %}{% if filter.dari %}&amp;dari={{ filter.dari }}{% endif %}{% if filter.sampai %}&amp;sampai={{ filter.sampai }}{% endif %}"
+               class="tombol tombol-kedua tombol-kecil">
+              {% translate "Berikutnya" %}<i data-lucide="chevron-right" class="h-3.5 w-3.5"></i>
+            </a>
+          {% endif %}
+        </div>
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="kartu mt-5 px-6 py-16 text-center">
+      <span class="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-permukaan-redup text-teks-lemah">
+        <i data-lucide="{% if ada_filter %}search-x{% else %}history{% endif %}" class="h-6 w-6"></i>
+      </span>
+      <h2 class="mt-4 text-[0.9375rem] font-semibold text-teks">
+        {% if ada_filter %}{% translate "Tidak ada pekerjaan yang cocok" %}{% else %}{% translate "Riwayat masih kosong" %}{% endif %}
+      </h2>
+      <p class="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-teks-redup">
+        {% if ada_filter %}
+          {% translate "Coba longgarkan filter atau ubah rentang tanggal pencarian." %}
+        {% else %}
+          {% translate "Setiap pemrosesan yang Anda jalankan akan tercatat di sini." %}
+        {% endif %}
+      </p>
+      {% if ada_filter %}
+        <a href="{% url 'riwayat:daftar' %}" class="tombol tombol-kedua tombol-kecil mt-4">{% translate "Hapus filter" %}</a>
+      {% else %}
+        <a href="{% url 'alat_pdf:katalog' %}" class="tombol tombol-utama tombol-kecil mt-4">{% translate "Buka katalog alat" %}</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

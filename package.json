@@ -1,0 +1,19 @@
+{
+  "name": "dokuvia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ruang kerja dokumen terpadu. Every Document. One Workspace.",
+  "license": "AGPL-3.0",
+  "author": "Muhammad Arif Triyana",
+  "scripts": {
+    "build:css": "tailwindcss -i ./aset_statis/css/masuk.css -o ./aset_statis/css/dokuvia.css --minify",
+    "build:css:dev": "tailwindcss -i ./aset_statis/css/masuk.css -o ./aset_statis/css/dokuvia.css",
+    "watch:css": "tailwindcss -i ./aset_statis/css/masuk.css -o ./aset_statis/css/dokuvia.css --watch",
+    "css": "npm run build:css",
+    "css:awas": "npm run watch:css",
+    "bangun": "npm run build:css"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

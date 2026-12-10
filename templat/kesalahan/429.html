@@ -1,0 +1,23 @@
+{% extends "asas.html" %}
+{% load i18n %}
+
+{% block isi %}
+<div class="mx-auto flex min-h-[60vh] max-w-layar flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
+  <p class="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-teks-lemah">429</p>
+  <span class="mt-5 grid h-14 w-14 place-items-center rounded-2xl bg-[var(--peringatan-lembut)] text-[var(--peringatan)]">
+    <i data-lucide="timer-off" class="h-7 w-7"></i>
+  </span>
+  <h1 class="mt-5 text-balance text-[1.75rem] font-bold tracking-[-0.025em] text-teks sm:text-[2rem]">
+    {% translate "Terlalu banyak permintaan" %}
+  </h1>
+  <p class="mx-auto mt-3 max-w-md text-pretty text-[0.9375rem] leading-relaxed text-teks-redup">
+    {{ pesan|default:_("Anda mengirim terlalu banyak permintaan dalam waktu singkat. Tunggu beberapa saat lalu coba lagi.") }}
+  </p>
+  <p class="mt-4 rounded-lg border border-garis bg-permukaan-redup px-3.5 py-2 text-xs text-teks-redup">
+    {% translate "Pembatasan ini melindungi server dan menjaga kualitas layanan untuk semua pengguna." %}
+  </p>
+  <div class="mt-7">
+    <a href="{% url 'inti:beranda' %}" class="tombol tombol-utama">{% translate "Kembali ke beranda" %}</a>
+  </div>
+</div>
+{% endblock %}

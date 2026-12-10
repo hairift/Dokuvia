@@ -1,0 +1,74 @@
+{% extends "asas.html" %}
+{% load i18n static %}
+
+{% comment %}
+Kerangka halaman pengaturan akun.
+
+Menampilkan navigasi tab vertikal pada kolom kiri dan isi pengaturan
+pada kolom kanan. Templat turunan mengisi blok isi_pengaturan.
+{% endcomment %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+
+  <nav class="flex items-center gap-1.5 text-xs text-teks-redup" aria-label="{% translate 'Remah roti' %}">
+    <a href="{% url 'dasbor:beranda' %}" class="tautan-tenang">{% translate "Dasbor" %}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <span class="font-medium text-teks">{% translate "Pengaturan" %}</span>
+  </nav>
+
+  <div class="mt-5 flex items-center gap-4">
+    {% if profil.avatar %}
+      <img src="{{ profil.avatar.url }}" alt="" width="56" height="56"
+           class="h-14 w-14 rounded-xl border border-garis object-cover">
+    {% else %}
+      <span class="grid h-14 w-14 place-items-center rounded-xl gradien-merek text-lg font-bold text-white">
+        {{ user.inisial }}
+      </span>
+    {% endif %}
+    <div class="min-w-0">
+      <h1 class="truncate text-[1.5rem] font-bold tracking-[-0.025em] text-teks">{{ user.nama_tampilan }}</h1>
+      <p class="mt-0.5 flex flex-wrap items-center gap-2 text-[0.8125rem] text-teks-redup">
+        <span class="truncate">{{ user.surel }}</span>
+        {% if user.surel_terverifikasi %}
+          <span class="lencana status-selesai"><i data-lucide="badge-check" class="h-3 w-3"></i>{% translate "Terverifikasi" %}</span>
+        {% else %}
+          <span class="lencana status-kedaluwarsa"><i data-lucide="clock" class="h-3 w-3"></i>{% translate "Belum terverifikasi" %}</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
+
+    <aside>
+      <nav class="flex gap-1 overflow-x-auto tanpa-gulir lg:flex-col lg:gap-0.5" aria-label="{% translate 'Bagian pengaturan' %}">
+        <a href="{% url 'akun:pengaturan_profil' %}"
+           class="tab shrink-0 justify-start lg:w-full {% if tab_aktif == 'profil' %}tab-aktif{% endif %}">
+          <i data-lucide="user-round" class="h-4 w-4"></i>{% translate "Profil" %}
+        </a>
+        <a href="{% url 'akun:pengaturan_sandi' %}"
+           class="tab shrink-0 justify-start lg:w-full {% if tab_aktif == 'sandi' %}tab-aktif{% endif %}">
+          <i data-lucide="key-round" class="h-4 w-4"></i>{% translate "Sandi" %}
+        </a>
+        <a href="{% url 'akun:pengaturan_tampilan' %}"
+           class="tab shrink-0 justify-start lg:w-full {% if tab_aktif == 'tampilan' %}tab-aktif{% endif %}">
+          <i data-lucide="palette" class="h-4 w-4"></i>{% translate "Tampilan" %}
+        </a>
+        <a href="{% url 'akun:pengaturan_keamanan' %}"
+           class="tab shrink-0 justify-start lg:w-full {% if tab_aktif == 'keamanan' %}tab-aktif{% endif %}">
+          <i data-lucide="shield-check" class="h-4 w-4"></i>{% translate "Keamanan" %}
+        </a>
+        <a href="{% url 'akun:pengaturan_privasi' %}"
+           class="tab shrink-0 justify-start lg:w-full {% if tab_aktif == 'privasi' %}tab-aktif{% endif %}">
+          <i data-lucide="lock" class="h-4 w-4"></i>{% translate "Privasi" %}
+        </a>
+      </nav>
+    </aside>
+
+    <div class="min-w-0">
+      {% block isi_pengaturan %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

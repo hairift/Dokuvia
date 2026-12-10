@@ -1,0 +1,18 @@
+{% load i18n %}{% autoescape off %}{{ nama_aplikasi }}
+Verifikasi alamat surel
+
+Halo {{ nama }},
+
+Terima kasih telah membuat akun {{ nama_aplikasi }}. Untuk memastikan alamat
+surel ini benar milik Anda, buka tautan verifikasi berikut:
+
+{{ tautan }}
+
+Setelah terverifikasi, Anda dapat menerima pemberitahuan penting terkait
+akun dan pemrosesan dokumen.
+
+Bila Anda tidak membuat akun pada {{ nama_aplikasi }}, abaikan surel ini.
+
+Salam,
+Tim {{ nama_aplikasi }}
+{% endautoescape %}

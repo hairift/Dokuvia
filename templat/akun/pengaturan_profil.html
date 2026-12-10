@@ -1,0 +1,91 @@
+{% extends "akun/_pengaturan.html" %}
+{% load i18n %}
+
+{% block isi_pengaturan %}
+
+{% if tautan_verifikasi %}
+  <div class="mb-5 rounded-xl border px-4 py-3.5 pesan-info">
+    <div class="flex items-start gap-2.5">
+      <i data-lucide="mail" class="mt-0.5 h-4 w-4 shrink-0"></i>
+      <div class="min-w-0 flex-1">
+        <p class="text-[0.8125rem] font-semibold">{% translate "Tautan verifikasi tersedia" %}</p>
+        <p class="mt-1 break-all font-mono text-[0.6875rem] leading-relaxed text-teks-redup">{{ tautan_verifikasi }}</p>
+        <a href="{{ tautan_verifikasi }}" class="tombol tombol-kedua tombol-kecil mt-2.5">
+          {% translate "Buka tautan verifikasi" %}
+        </a>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="space-y-6" novalidate>
+  {% csrf_token %}
+
+  <section class="kartu p-5">
+    <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Identitas" %}</h2>
+    <p class="mt-1 text-xs text-teks-redup">{% translate "Nama ini ditampilkan pada dasbor dan riwayat aktivitas Anda." %}</p>
+
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="id_nama_lengkap" class="label-isian">{{ formulir.nama_lengkap.label }}</label>
+        {{ formulir.nama_lengkap }}
+        {% if formulir.nama_lengkap.errors %}<p class="galat-isian">{{ formulir.nama_lengkap.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_nama_tampilan" class="label-isian">{{ formulir.nama_tampilan.label }}</label>
+        {{ formulir.nama_tampilan }}
+        <p class="bantuan-isian">{% translate "Kosongkan untuk memakai nama lengkap." %}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kartu p-5">
+    <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Pekerjaan" %}</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="id_institusi" class="label-isian">{{ formulir.institusi.label }}</label>
+        {{ formulir.institusi }}
+        {% if formulir.institusi.errors %}<p class="galat-isian">{{ formulir.institusi.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_jabatan" class="label-isian">{{ formulir.jabatan.label }}</label>
+        {{ formulir.jabatan }}
+        {% if formulir.jabatan.errors %}<p class="galat-isian">{{ formulir.jabatan.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="kartu p-5">
+    <h2 class="text-[0.9375rem] font-semibold text-teks">{% translate "Kontak dan preferensi" %}</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="id_nomor_telepon" class="label-isian">{{ formulir.nomor_telepon.label }}</label>
+        {{ formulir.nomor_telepon }}
+        {% if formulir.nomor_telepon.errors %}<p class="galat-isian">{{ formulir.nomor_telepon.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_situs_web" class="label-isian">{{ formulir.situs_web.label }}</label>
+        {{ formulir.situs_web }}
+        {% if formulir.situs_web.errors %}<p class="galat-isian">{{ formulir.situs_web.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label for="id_zona_waktu" class="label-isian">{{ formulir.zona_waktu.label }}</label>
+        {{ formulir.zona_waktu }}
+      </div>
+      <div>
+        <label for="id_avatar" class="label-isian">{{ formulir.avatar.label }}</label>
+        {{ formulir.avatar }}
+        <p class="bantuan-isian">{% translate "PNG, JPG, atau WebP. Maksimal 2 MB." %}</p>
+        {% if formulir.avatar.errors %}<p class="galat-isian">{{ formulir.avatar.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="flex justify-end">
+    <button type="submit" class="tombol tombol-utama">
+      <i data-lucide="check" class="h-4 w-4"></i>{% translate "Simpan perubahan" %}
+    </button>
+  </div>
+</form>
+
+{% endblock %}

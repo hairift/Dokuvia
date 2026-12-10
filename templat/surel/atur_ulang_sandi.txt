@@ -1,0 +1,22 @@
+{% load i18n %}{% autoescape off %}{{ nama_aplikasi }}
+Atur ulang sandi akun Anda
+
+Halo {{ nama }},
+
+Kami menerima permintaan untuk mengatur ulang sandi akun {{ nama_aplikasi }} Anda.
+Buka tautan berikut untuk menetapkan sandi baru:
+
+{{ tautan }}
+
+Tautan ini hanya berlaku selama {{ masa_berlaku_menit }} menit dan hanya dapat
+dipakai satu kali. Bila Anda tidak meminta atur ulang sandi, abaikan surel ini.
+Sandi Anda tidak berubah sampai Anda menetapkan sandi baru melalui tautan di atas.
+
+Demi keamanan:
+- Jangan teruskan surel ini kepada siapa pun.
+- Tim {{ nama_aplikasi }} tidak pernah meminta sandi Anda.
+- Seluruh sesi lain akan diakhiri setelah sandi diperbarui.
+
+Salam,
+Tim {{ nama_aplikasi }}
+{% endautoescape %}

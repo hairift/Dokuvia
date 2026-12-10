@@ -1,0 +1,71 @@
+{% extends "akun/_kerangka.html" %}
+{% load i18n static %}
+
+{% block isi_akun %}
+
+<div class="lg:hidden">
+  <a href="{% url 'inti:beranda' %}" class="inline-flex items-center gap-2" aria-label="{{ NAMA_APLIKASI }}">
+    <img src="{% static 'gambar/logo-dokuvia.svg' %}" alt="" width="30" height="30" class="h-[30px] w-[30px]">
+    <span class="text-[0.9375rem] font-bold tracking-[-0.02em] text-teks">{{ NAMA_APLIKASI }}</span>
+  </a>
+</div>
+
+<h1 class="mt-8 text-[1.75rem] font-bold tracking-[-0.025em] text-teks lg:mt-0">{% translate "Atur ulang sandi" %}</h1>
+<p class="mt-2 text-[0.875rem] leading-relaxed text-teks-redup">
+  {% blocktranslate with nama=nama_pengguna %}Tetapkan sandi baru untuk akun {{ nama }}.{% endblocktranslate %}
+</p>
+
+{% if formulir.non_field_errors %}
+  <div class="mt-5 rounded-xl border px-4 py-3 pesan-galat" role="alert">
+    <div class="flex items-start gap-2.5">
+      <i data-lucide="circle-alert" class="mt-0.5 h-4 w-4 shrink-0"></i>
+      <div class="text-[0.8125rem] font-normal">
+        {% for galat in formulir.non_field_errors %}<p>{{ galat }}</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<form method="post" class="mt-6 space-y-4" novalidate>
+  {% csrf_token %}
+
+  <div>
+    <label for="id_sandi1" class="label-isian">{{ formulir.sandi1.label }}</label>
+    <div class="relative">
+      {{ formulir.sandi1 }}
+      <button type="button" data-lihat-sandi="id_sandi1"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-teks-lemah transition-colors hover:bg-permukaan-redup hover:text-teks"
+              aria-label="{% translate 'Tampilkan sandi' %}"></button>
+    </div>
+    {% if formulir.sandi1.errors %}
+      <p class="galat-isian">{{ formulir.sandi1.errors.0 }}</p>
+    {% else %}
+      <p class="bantuan-isian">{% translate "Minimal 10 karakter, mengandung huruf dan angka." %}</p>
+    {% endif %}
+  </div>
+
+  <div>
+    <label for="id_sandi2" class="label-isian">{{ formulir.sandi2.label }}</label>
+    <div class="relative">
+      {{ formulir.sandi2 }}
+      <button type="button" data-lihat-sandi="id_sandi2"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-teks-lemah transition-colors hover:bg-permukaan-redup hover:text-teks"
+              aria-label="{% translate 'Tampilkan sandi' %}"></button>
+    </div>
+    {% if formulir.sandi2.errors %}<p class="galat-isian">{{ formulir.sandi2.errors.0 }}</p>{% endif %}
+  </div>
+
+  <button type="submit" class="tombol tombol-utama w-full !py-2.5">
+    <i data-lucide="key-round" class="h-4 w-4"></i>
+    {% translate "Simpan sandi baru" %}
+  </button>
+</form>
+
+<div class="mt-8 border-t border-garis pt-5">
+  <p class="flex items-start gap-2 text-[0.6875rem] leading-relaxed text-teks-lemah">
+    <i data-lucide="shield-check" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+    {% translate "Setelah sandi diperbarui, seluruh sesi lain pada akun ini akan diakhiri secara otomatis." %}
+  </p>
+</div>
+
+{% endblock %}

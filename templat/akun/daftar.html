@@ -1,0 +1,104 @@
+{% extends "akun/_kerangka.html" %}
+{% load i18n static %}
+
+{% block isi_akun %}
+
+<div class="lg:hidden">
+  <a href="{% url 'inti:beranda' %}" class="inline-flex items-center gap-2" aria-label="{{ NAMA_APLIKASI }}">
+    <img src="{% static 'gambar/logo-dokuvia.svg' %}" alt="" width="30" height="30" class="h-[30px] w-[30px]">
+    <span class="text-[0.9375rem] font-bold tracking-[-0.02em] text-teks">{{ NAMA_APLIKASI }}</span>
+  </a>
+</div>
+
+<h1 class="mt-8 text-[1.75rem] font-bold tracking-[-0.025em] text-teks lg:mt-0">{% translate "Buat akun" %}</h1>
+<p class="mt-2 text-[0.875rem] leading-relaxed text-teks-redup">
+  {% translate "Gratis, tanpa kartu kredit. Anda tetap dapat memakai alat tanpa akun." %}
+</p>
+
+{% if formulir.non_field_errors %}
+  <div class="mt-5 rounded-xl border px-4 py-3 pesan-galat" role="alert">
+    <div class="flex items-start gap-2.5">
+      <i data-lucide="circle-alert" class="mt-0.5 h-4 w-4 shrink-0"></i>
+      <div class="text-[0.8125rem] font-normal">
+        {% for galat in formulir.non_field_errors %}<p>{{ galat }}</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<form method="post" action="{% url 'akun:daftar' %}" class="mt-6 space-y-4" novalidate>
+  {% csrf_token %}
+
+  <div>
+    <label for="id_nama_lengkap" class="label-isian">{{ formulir.nama_lengkap.label }}</label>
+    {{ formulir.nama_lengkap }}
+    {% if formulir.nama_lengkap.errors %}<p class="galat-isian">{{ formulir.nama_lengkap.errors.0 }}</p>{% endif %}
+  </div>
+
+  <div>
+    <label for="id_surel" class="label-isian">{{ formulir.surel.label }}</label>
+    {{ formulir.surel }}
+    {% if formulir.surel.errors %}<p class="galat-isian">{{ formulir.surel.errors.0 }}</p>{% endif %}
+  </div>
+
+  <div>
+    <label for="id_nama_pengguna" class="label-isian">{{ formulir.nama_pengguna.label }}</label>
+    {{ formulir.nama_pengguna }}
+    {% if formulir.nama_pengguna.errors %}
+      <p class="galat-isian">{{ formulir.nama_pengguna.errors.0 }}</p>
+    {% else %}
+      <p class="bantuan-isian">{% translate "Huruf, angka, titik, dan garis bawah. Minimal 3 karakter." %}</p>
+    {% endif %}
+  </div>
+
+  <div>
+    <label for="id_sandi1" class="label-isian">{{ formulir.sandi1.label }}</label>
+    <div class="relative">
+      {{ formulir.sandi1 }}
+      <button type="button" data-lihat-sandi="id_sandi1"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-teks-lemah transition-colors hover:bg-permukaan-redup hover:text-teks"
+              aria-label="{% translate 'Tampilkan sandi' %}"></button>
+    </div>
+    {% if formulir.sandi1.errors %}
+      <p class="galat-isian">{{ formulir.sandi1.errors.0 }}</p>
+    {% else %}
+      <p class="bantuan-isian">{{ formulir.sandi1.help_text }}</p>
+    {% endif %}
+  </div>
+
+  <div>
+    <label for="id_sandi2" class="label-isian">{{ formulir.sandi2.label }}</label>
+    <div class="relative">
+      {{ formulir.sandi2 }}
+      <button type="button" data-lihat-sandi="id_sandi2"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-teks-lemah transition-colors hover:bg-permukaan-redup hover:text-teks"
+              aria-label="{% translate 'Tampilkan sandi' %}"></button>
+    </div>
+    {% if formulir.sandi2.errors %}<p class="galat-isian">{{ formulir.sandi2.errors.0 }}</p>{% endif %}
+  </div>
+
+  <div>
+    <div class="flex items-start gap-2.5">
+      {{ formulir.setuju_syarat }}
+      <label for="id_setuju_syarat" class="cursor-pointer text-[0.8125rem] leading-relaxed text-teks-redup">
+        {% translate "Saya menyetujui" %}
+        <a href="{% url 'privasi' %}" class="font-medium tautan">{% translate "kebijakan privasi" %}</a>
+        {% translate "dan" %}
+        <a href="{% url 'lisensi' %}" class="font-medium tautan">{% translate "ketentuan lisensi" %}</a>.
+      </label>
+    </div>
+    {% if formulir.setuju_syarat.errors %}<p class="galat-isian">{{ formulir.setuju_syarat.errors.0 }}</p>{% endif %}
+  </div>
+
+  <button type="submit" class="tombol tombol-utama w-full !py-2.5">
+    <i data-lucide="user-plus" class="h-4 w-4"></i>
+    {% translate "Buat akun" %}
+  </button>
+</form>
+
+<p class="mt-6 text-center text-[0.8125rem] text-teks-redup">
+  {% translate "Sudah punya akun?" %}
+  <a href="{% url 'akun:masuk' %}" class="font-semibold tautan">{% translate "Masuk" %}</a>
+</p>
+
+{% endblock %}

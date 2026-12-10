@@ -1,0 +1,169 @@
+{% extends "asas.html" %}
+{% load i18n %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+
+  <nav class="flex flex-wrap items-center gap-1.5 text-xs text-teks-redup" aria-label="{% translate 'Remah roti' %}">
+    <a href="{% url 'inti:beranda' %}" class="tautan-tenang">{% translate "Beranda" %}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <a href="{% url 'alat_pdf:katalog' %}" class="tautan-tenang">{% translate "Katalog alat" %}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    {% if alat %}
+      <a href="{% url 'alat_pdf:detail' alat.kode %}" class="tautan-tenang">{{ alat.nama }}</a>
+    {% else %}
+      <span class="tautan-tenang">{{ pekerjaan.nama_alat }}</span>
+    {% endif %}
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <span class="font-medium text-teks">{% translate "Status" %}</span>
+  </nav>
+
+  <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
+    <div class="flex items-start gap-4">
+      <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl gradien-merek text-white shadow-naik">
+        <i data-lucide="{% if alat %}{{ alat.ikon }}{% else %}file-cog{% endif %}" class="h-6 w-6"></i>
+      </span>
+      <div class="min-w-0">
+        <h1 class="text-[1.5rem] font-bold leading-tight tracking-[-0.025em] text-teks">{{ pekerjaan.nama_alat }}</h1>
+        <p class="mt-1 flex flex-wrap items-center gap-2 text-xs text-teks-redup">
+          <span class="font-mono text-[0.6875rem]">{{ pekerjaan.id|potong_tengah:18 }}</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>{{ pekerjaan.dibuat_pada|waktu_indonesia }}</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="{% url 'alat_pdf:detail' pekerjaan.kode_alat %}" class="tombol tombol-kedua tombol-kecil">
+        <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>{% translate "Jalankan lagi" %}
+      </a>
+      {% if berjalan %}
+        <form method="post" action="{% url 'pemrosesan:batalkan' pekerjaan.id %}">
+          {% csrf_token %}
+          <button type="submit" class="tombol tombol-halus tombol-kecil">
+            <i data-lucide="ban" class="h-3.5 w-3.5"></i>{% translate "Batalkan" %}
+          </button>
+        </form>
+      {% endif %}
+      <form method="post" action="{% url 'pemrosesan:hapus' pekerjaan.id %}">
+        {% csrf_token %}
+        <button type="submit" class="tombol tombol-halus tombol-kecil !text-bahaya hover:!bg-[var(--bahaya-lembut)]">
+          <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>{% translate "Hapus" %}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-8">
+
+    <div class="space-y-5">
+      {% include "pemrosesan/_status_kartu.html" %}
+
+      {% if berkas_masukan %}
+        <section class="kartu p-5">
+          <h2 class="flex items-center gap-2 text-[0.9375rem] font-semibold text-teks">
+            <i data-lucide="paperclip" class="h-4 w-4 text-aksen-kuat"></i>
+            {% translate "Berkas masukan" %}
+          </h2>
+          <ul class="mt-3 divide-y divide-[var(--garis)] overflow-hidden rounded-xl border border-garis">
+            {% for berkas in berkas_masukan %}
+              <li class="flex items-center gap-3 px-3.5 py-2.5">
+                <i data-lucide="file" class="h-4 w-4 shrink-0 text-teks-lemah"></i>
+                <span class="min-w-0 flex-1 truncate text-[0.8125rem] text-teks">{{ berkas.nama_asli }}</span>
+                <span class="shrink-0 text-[0.6875rem] tabular-nums text-teks-redup">{{ berkas.ukuran_byte|ukuran_berkas }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+
+      {% if parameter_tampil %}
+        <section class="kartu p-5">
+          <h2 class="flex items-center gap-2 text-[0.9375rem] font-semibold text-teks">
+            <i data-lucide="sliders-horizontal" class="h-4 w-4 text-aksen-kuat"></i>
+            {% translate "Parameter yang dipakai" %}
+          </h2>
+          <dl class="mt-3 grid gap-x-6 gap-y-2 text-[0.8125rem] sm:grid-cols-2">
+            {% for kunci, nilai in parameter_tampil.items %}
+              <div class="flex items-start justify-between gap-3 border-b border-garis py-1.5 last:border-0">
+                <dt class="text-teks-redup">{{ kunci }}</dt>
+                <dd class="max-w-[55%] truncate text-right font-medium text-teks" title="{{ nilai }}">{{ nilai|default:"-" }}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+      <div class="kartu p-5">
+        <h2 class="text-[0.8125rem] font-semibold uppercase tracking-[0.06em] text-teks-lemah">{% translate "Ringkasan" %}</h2>
+        <dl class="mt-3.5 space-y-3 text-[0.8125rem]">
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Status" %}</dt>
+            <dd class="text-right">
+              <span class="lencana {{ pekerjaan.status|warna_status }}">{{ pekerjaan.get_status_display }}</span>
+            </dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Halaman masukan" %}</dt>
+            <dd class="text-right font-medium tabular-nums text-teks">{{ pekerjaan.jumlah_halaman_masukan }}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Halaman hasil" %}</dt>
+            <dd class="text-right font-medium tabular-nums text-teks">{{ pekerjaan.jumlah_halaman_keluaran|default:"-" }}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Ukuran masukan" %}</dt>
+            <dd class="text-right font-medium tabular-nums text-teks">{{ pekerjaan.ukuran_masukan|ukuran_berkas }}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Ukuran hasil" %}</dt>
+            <dd class="text-right font-medium tabular-nums text-teks">
+              {% if pekerjaan.ukuran_keluaran %}{{ pekerjaan.ukuran_keluaran|ukuran_berkas }}{% else %}-{% endif %}
+            </dd>
+          </div>
+          {% if pekerjaan.rasio_kompresi is not None %}
+            <div class="flex items-start justify-between gap-3">
+              <dt class="text-teks-redup">{% translate "Perubahan ukuran" %}</dt>
+              <dd class="text-right font-medium tabular-nums text-teks">{{ pekerjaan.rasio_kompresi }}%</dd>
+            </div>
+          {% endif %}
+        </dl>
+      </div>
+
+      <div class="kartu p-5">
+        <h2 class="flex items-center gap-2 text-[0.8125rem] font-semibold text-teks">
+          <i data-lucide="timer" class="h-3.5 w-3.5 text-[var(--peringatan)]"></i>
+          {% translate "Masa simpan" %}
+        </h2>
+        <p class="mt-2 text-xs leading-relaxed text-teks-redup">
+          {% translate "Berkas hasil akan dihapus otomatis setelah:" %}
+        </p>
+        <p class="mt-1.5 text-lg font-bold tabular-nums text-teks"
+           data-hitung-mundur="{{ pekerjaan.sisa_detik }}">
+          {{ pekerjaan.sisa_waktu_teks }}
+        </p>
+        <p class="mt-2 text-[0.6875rem] leading-relaxed text-teks-lemah">
+          {% translate "Unduh berkas sebelum waktu habis. Setelah dihapus, berkas tidak dapat dipulihkan." %}
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-garis bg-permukaan-redup p-4">
+        <p class="flex items-start gap-2 text-[0.6875rem] leading-relaxed text-teks-redup">
+          <i data-lucide="link" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i>
+          {% translate "Halaman ini hanya dapat diakses oleh pemilik pekerjaan. Tautan unduh memuat token khusus dan tidak berlaku untuk orang lain." %}
+        </p>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block skrip_tambahan %}
+<script>
+  document.body.addEventListener("pekerjaan-selesai", function () {
+    window.location.reload();
+  });
+</script>
+{% endblock %}

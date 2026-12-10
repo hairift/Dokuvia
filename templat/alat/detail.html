@@ -1,0 +1,280 @@
+{% extends "asas.html" %}
+{% load i18n static %}
+
+{% block isi %}
+<div class="mx-auto max-w-layar px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+
+  <nav class="flex flex-wrap items-center gap-1.5 text-xs text-teks-redup" aria-label="{% translate 'Remah roti' %}">
+    <a href="{% url 'inti:beranda' %}" class="tautan-tenang">{% translate "Beranda" %}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <a href="{% url 'alat_pdf:katalog' %}" class="tautan-tenang">{% translate "Katalog alat" %}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <a href="{% url 'alat_pdf:katalog' %}?kategori={{ alat.kategori }}" class="tautan-tenang">{{ alat.kategori_nama }}</a>
+    <i data-lucide="chevron-right" class="h-3 w-3 text-teks-lemah"></i>
+    <span class="font-medium text-teks">{{ alat.nama }}</span>
+  </nav>
+
+  <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
+
+    <div>
+      <header class="flex items-start gap-4">
+        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl gradien-merek text-white shadow-naik">
+          <i data-lucide="{{ alat.ikon }}" class="h-6 w-6"></i>
+        </span>
+        <div class="min-w-0">
+          <h1 class="text-[1.625rem] font-bold leading-tight tracking-[-0.025em] text-teks sm:text-[1.875rem]">
+            {{ alat.nama }}
+          </h1>
+          <p class="mt-1.5 text-pretty text-[0.9375rem] leading-relaxed text-teks-redup">{{ alat.ringkasan }}</p>
+        </div>
+      </header>
+
+      {% if galat_formulir %}
+        <div class="mt-6 rounded-xl border px-4 py-3.5 pesan-galat" role="alert">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="circle-alert" class="mt-0.5 h-4 w-4 shrink-0"></i>
+            <div class="min-w-0 flex-1">
+              <p class="text-[0.8125rem] font-semibold">{% translate "Berkas belum dapat diproses" %}</p>
+              <ul class="mt-1.5 list-disc space-y-1 pl-4 text-[0.8125rem] font-normal">
+                {% for galat in galat_formulir %}<li>{{ galat }}</li>{% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" action="{% url 'alat_pdf:detail' alat.kode %}"
+            class="mt-6 space-y-6" data-sekali-kirim id="formulir-alat">
+        {% csrf_token %}
+
+        <section class="kartu p-5" aria-labelledby="judul-unggah">
+          <h2 id="judul-unggah" class="flex items-center gap-2 text-[0.9375rem] font-semibold text-teks">
+            <i data-lucide="upload" class="h-4 w-4 text-aksen-kuat"></i>
+            {% translate "Berkas masukan" %}
+          </h2>
+          <p class="mt-1 text-xs text-teks-redup">
+            {{ alat.label_masukan }}
+            &middot; {% translate "maksimal" %} {{ BATAS_UKURAN_MB }} MB
+            {% if alat.butuh_banyak_berkas %}&middot; {% blocktranslate with jumlah=alat.maksimal_berkas %}hingga {{ jumlah }} berkas{% endblocktranslate %}{% endif %}
+          </p>
+
+          {% if pakai_pendamping and alat.kode == 'tambah-gambar' %}
+            <div class="mt-4 space-y-4">
+              <div>
+                <label for="berkas-utama" class="label-isian">{% translate "Dokumen PDF" %}</label>
+                <div class="jatuh px-4 py-6 text-center" data-jatuh="berkas-utama" data-maksimal="1">
+                  <i data-lucide="file-text" class="mx-auto h-7 w-7 text-teks-lemah"></i>
+                  <p class="mt-2 text-[0.8125rem] font-medium text-teks">{% translate "Lepas berkas PDF di sini" %}</p>
+                  <p class="mt-0.5 text-xs text-teks-lemah">{% translate "atau" %}
+                    <label for="berkas-utama" class="cursor-pointer font-semibold text-aksen-kuat hover:underline">{% translate "pilih dari perangkat" %}</label>
+                  </p>
+                  <input type="file" name="berkas" id="berkas-utama" accept=".pdf,application/pdf" class="sr-only">
+                  <ul data-daftar-berkas hidden class="mx-auto mt-3 max-w-sm divide-y divide-[var(--garis)] overflow-hidden rounded-lg border border-garis bg-permukaan text-left"></ul>
+                </div>
+              </div>
+              <div>
+                <label for="berkas-pendamping" class="label-isian">{% translate "Berkas gambar" %}</label>
+                <div class="jatuh px-4 py-6 text-center" data-jatuh="berkas-pendamping" data-maksimal="1">
+                  <i data-lucide="image" class="mx-auto h-7 w-7 text-teks-lemah"></i>
+                  <p class="mt-2 text-[0.8125rem] font-medium text-teks">{% translate "Lepas gambar di sini" %}</p>
+                  <p class="mt-0.5 text-xs text-teks-lemah">PNG, JPG, atau WebP</p>
+                  <input type="file" name="berkas" id="berkas-pendamping" accept="image/png,image/jpeg,image/webp" class="sr-only">
+                  <ul data-daftar-berkas hidden class="mx-auto mt-3 max-w-sm divide-y divide-[var(--garis)] overflow-hidden rounded-lg border border-garis bg-permukaan text-left"></ul>
+                </div>
+              </div>
+            </div>
+          {% elif pakai_pendamping %}
+            <div class="mt-4 space-y-4">
+              <div>
+                <label for="berkas-utama" class="label-isian">{% translate "Dokumen PDF" %}</label>
+                <div class="jatuh px-4 py-6 text-center" data-jatuh="berkas-utama" data-maksimal="1">
+                  <i data-lucide="file-text" class="mx-auto h-7 w-7 text-teks-lemah"></i>
+                  <p class="mt-2 text-[0.8125rem] font-medium text-teks">{% translate "Lepas berkas PDF di sini" %}</p>
+                  <p class="mt-0.5 text-xs text-teks-lemah">{% translate "atau" %}
+                    <label for="berkas-utama" class="cursor-pointer font-semibold text-aksen-kuat hover:underline">{% translate "pilih dari perangkat" %}</label>
+                  </p>
+                  <input type="file" name="berkas" id="berkas-utama" accept=".pdf,application/pdf" class="sr-only">
+                  <ul data-daftar-berkas hidden class="mx-auto mt-3 max-w-sm divide-y divide-[var(--garis)] overflow-hidden rounded-lg border border-garis bg-permukaan text-left"></ul>
+                </div>
+              </div>
+              <div>
+                <label for="berkas-pendamping" class="label-isian">
+                  {% translate "Sertifikat PKCS#12" %}
+                  <span class="ml-1 font-normal text-teks-lemah">({% translate "opsional" %})</span>
+                </label>
+                <div class="jatuh px-4 py-6 text-center" data-jatuh="berkas-pendamping" data-maksimal="1">
+                  <i data-lucide="key-round" class="mx-auto h-7 w-7 text-teks-lemah"></i>
+                  <p class="mt-2 text-[0.8125rem] font-medium text-teks">{% translate "Lepas berkas .p12 atau .pfx di sini" %}</p>
+                  <p class="mt-0.5 text-xs text-teks-lemah">{% translate "Hanya diperlukan untuk mode sertifikat digital" %}</p>
+                  <input type="file" name="berkas" id="berkas-pendamping" accept=".p12,.pfx" class="sr-only">
+                  <ul data-daftar-berkas hidden class="mx-auto mt-3 max-w-sm divide-y divide-[var(--garis)] overflow-hidden rounded-lg border border-garis bg-permukaan text-left"></ul>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <div class="jatuh mt-4 px-4 py-10 text-center"
+                 data-jatuh="berkas-utama" data-maksimal="{{ alat.maksimal_berkas }}">
+              <i data-lucide="upload-cloud" class="mx-auto h-8 w-8 text-teks-lemah"></i>
+              <p class="mt-2.5 text-[0.8125rem] font-medium text-teks">{% translate "Lepas berkas di sini" %}</p>
+              <p class="mt-0.5 text-xs text-teks-lemah">
+                {% translate "atau" %}
+                <label for="berkas-utama" class="cursor-pointer font-semibold text-aksen-kuat hover:underline">{% translate "pilih dari perangkat" %}</label>
+              </p>
+              <p class="mt-2 font-mono text-[0.6875rem] text-teks-lemah">{{ alat.terima_atribut }}</p>
+              <input type="file" name="berkas" id="berkas-utama" accept="{{ alat.terima_atribut }}"
+                     {% if alat.butuh_banyak_berkas %}multiple{% endif %} class="sr-only">
+              <ul data-daftar-berkas hidden
+                  class="mx-auto mt-4 max-w-md divide-y divide-[var(--garis)] overflow-hidden rounded-lg border border-garis bg-permukaan text-left"></ul>
+            </div>
+          {% endif %}
+        </section>
+
+        {% if alat.parameter %}
+          <section class="kartu p-5" aria-labelledby="judul-parameter">
+            <h2 id="judul-parameter" class="flex items-center gap-2 text-[0.9375rem] font-semibold text-teks">
+              <i data-lucide="sliders-horizontal" class="h-4 w-4 text-aksen-kuat"></i>
+              {% translate "Pengaturan" %}
+            </h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              {% for parameter in alat.parameter %}
+                {% if parameter.jenis == 'teks_panjang' %}
+                  <div class="sm:col-span-2">{% include "alat/_parameter.html" %}</div>
+                {% else %}
+                  {% include "alat/_parameter.html" %}
+                {% endif %}
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+
+        {% if pakai_kanvas %}
+          <section class="kartu p-5" aria-labelledby="judul-kanvas">
+            <h2 id="judul-kanvas" class="flex items-center gap-2 text-[0.9375rem] font-semibold text-teks">
+              <i data-lucide="pencil" class="h-4 w-4 text-aksen-kuat"></i>
+              {% translate "Kanvas goresan" %}
+            </h2>
+            <p class="mt-1 text-xs text-teks-redup">
+              {% translate "Gambarkan catatan tangan Anda pada kanvas berikut. Goresan akan ditempelkan pada halaman yang dipilih." %}
+            </p>
+            <div class="mt-4 overflow-hidden rounded-xl border border-garis bg-permukaan-redup">
+              <canvas id="kanvas-gores" class="block w-full touch-none" style="height: 260px;" aria-label="{% translate 'Kanvas goresan' %}"></canvas>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" id="kanvas-hapus" class="tombol tombol-kedua tombol-kecil">
+                <i data-lucide="eraser" class="h-3.5 w-3.5"></i>{% translate "Bersihkan" %}
+              </button>
+              <span id="kanvas-status" class="text-xs text-teks-redup">{% translate "Belum ada goresan" %}</span>
+            </div>
+            <input type="hidden" name="coretan" id="id_coretan" value="">
+          </section>
+        {% endif %}
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="flex items-center gap-1.5 text-xs text-teks-lemah">
+            <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+            {% translate "Berkas hanya dapat diakses oleh Anda selama masa simpan berlaku." %}
+          </p>
+          <button type="submit" class="tombol tombol-utama tombol-besar shrink-0" data-tombol-kirim data-teks-proses="{% translate 'Memproses' %}">
+            <i data-lucide="play" class="h-[18px] w-[18px]" data-ikon-tombol></i>
+            <span data-teks-tombol>{% translate "Jalankan alat" %}</span>
+          </button>
+        </div>
+      </form>
+
+      {% if alat_terkait %}
+        <section class="mt-10" aria-labelledby="judul-terkait">
+          <h2 id="judul-terkait" class="text-[0.9375rem] font-semibold text-teks">{% translate "Alat lain di kategori ini" %}</h2>
+          <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
+            {% for lain in alat_terkait %}
+              <a href="{% url 'alat_pdf:detail' lain.kode %}" class="kartu kartu-interaktif group flex items-center gap-3 p-3">
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-permukaan-redup text-aksen-kuat">
+                  <i data-lucide="{{ lain.ikon }}" class="h-4 w-4"></i>
+                </span>
+                <span class="min-w-0 flex-1 truncate text-[0.8125rem] font-medium text-teks">{{ lain.nama }}</span>
+                <i data-lucide="arrow-right" class="h-3.5 w-3.5 shrink-0 text-teks-lemah transition-transform group-hover:translate-x-0.5"></i>
+              </a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+      <div class="kartu p-5">
+        <h2 class="text-[0.8125rem] font-semibold uppercase tracking-[0.06em] text-teks-lemah">{% translate "Ringkasan alat" %}</h2>
+        <dl class="mt-3.5 space-y-3 text-[0.8125rem]">
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Kategori" %}</dt>
+            <dd class="text-right font-medium text-teks">{{ alat.kategori_nama }}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Jenis masukan" %}</dt>
+            <dd class="text-right font-medium text-teks">{{ alat.label_masukan }}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Jumlah berkas" %}</dt>
+            <dd class="text-right font-medium tabular-nums text-teks">
+              {% if alat.maksimal_berkas > 1 %}{{ alat.minimal_berkas }} sampai {{ alat.maksimal_berkas }}{% else %}1{% endif %}
+            </dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Berkas hasil" %}</dt>
+            <dd class="text-right font-medium text-teks">
+              {% if alat.hasil_banyak %}{% translate "Beberapa berkas" %}{% else %}{% translate "Satu berkas" %}{% endif %}
+            </dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-teks-redup">{% translate "Batas ukuran" %}</dt>
+            <dd class="text-right font-medium tabular-nums text-teks">{{ BATAS_UKURAN_MB }} MB</dd>
+          </div>
+        </dl>
+      </div>
+
+      {% if alat.mesin %}
+        <div class="kartu p-5">
+          <h2 class="flex items-center gap-2 text-[0.8125rem] font-semibold text-teks">
+            <i data-lucide="cpu" class="h-3.5 w-3.5 text-aksen-kuat"></i>
+            {% translate "Mesin pendukung" %}
+          </h2>
+          <ul class="mt-3 space-y-2 text-xs text-teks-redup">
+            {% for mesin in alat.mesin %}
+              <li class="flex items-center gap-2">
+                <i data-lucide="check" class="h-3 w-3 text-[var(--sukses)]"></i>
+                <span class="font-mono">{{ mesin }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          <p class="mt-3 text-[0.6875rem] leading-relaxed text-teks-lemah">
+            {% translate "Bila mesin belum terpasang, alat akan menampilkan pesan yang jelas tanpa mengubah berkas Anda." %}
+          </p>
+        </div>
+      {% endif %}
+
+      {% if alat.catatan %}
+        <div class="rounded-xl border px-4 py-3.5 pesan-peringatan">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0"></i>
+            <p class="text-xs font-normal leading-relaxed">{{ alat.catatan }}</p>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="kartu p-5">
+        <h2 class="text-[0.8125rem] font-semibold text-teks">{% translate "Butuh bantuan?" %}</h2>
+        <p class="mt-1.5 text-xs leading-relaxed text-teks-redup">
+          {% translate "Panduan pengguna menjelaskan setiap kategori alat beserta contoh pemakaiannya." %}
+        </p>
+        <a href="{% url 'dokumentasi_detail' 'panduan-pengguna' %}" class="tombol tombol-kedua tombol-kecil mt-3 w-full">
+          <i data-lucide="book-open" class="h-3.5 w-3.5"></i>{% translate "Buka panduan" %}
+        </a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block skrip_tambahan %}
+{% if pakai_kanvas %}
+<script src="{% static 'js/kanvas.js' %}" defer></script>
+{% endif %}
+{% endblock %}
